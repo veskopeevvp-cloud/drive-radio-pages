@@ -86,19 +86,32 @@
   }
   header .about-top:hover, header .about-top:focus-visible { color: var(--orange); }
   @media (max-width: 560px) { header .about-top { font-size: 0.82em; margin-right: 10px; } }
-  /* BG / EN switch with flags, same look as on driveradio.app */
-  header .lang-switch { display: flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-right: 14px; flex-shrink: 0; }
-  header .lang-switch button {
-    display: flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer;
-    color: var(--text-dim); font: inherit; font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em; padding: 6px 10px;
+  /* Language menu (9 languages, same as driveradio.app): the current flag + code
+     as a pill, the list with flags and native names drops down under it. */
+  header .lang-switch { position: relative; margin-right: 14px; flex-shrink: 0; }
+  header .lang-switch summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 7px;
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px;
+    color: var(--text); font-size: 0.78em; font-weight: 600; letter-spacing: 0.06em;
   }
-  header .lang-switch button:hover { color: var(--text); }
-  header .lang-switch button[aria-pressed="true"] { background: var(--orange); color: #050505; }
-  header .lang-switch img { display: block; width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }
+  header .lang-switch summary::-webkit-details-marker { display: none; }
+  header .lang-switch summary:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+  header .lang-switch summary .caret { width: 12px; height: 12px; color: var(--text-dim); transition: transform 0.15s; }
+  header .lang-switch[open] summary .caret { transform: rotate(180deg); }
+  header .lang-switch .menu {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; padding: 6px; min-width: 176px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 14px 36px rgba(0,0,0,0.6);
+  }
+  header .lang-switch .menu button {
+    display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; cursor: pointer; text-align: left;
+    color: var(--text-dim); font: inherit; font-size: 0.92em; padding: 8px 12px; border-radius: 8px;
+  }
+  header .lang-switch .menu button:hover { background: var(--panel-2); color: var(--text); }
+  header .lang-switch .menu button[aria-current="true"] { color: var(--orange); font-weight: 600; }
+  header .lang-switch img { display: block; width: 18px; height: 12px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }
   @media (max-width: 560px) {
     header .lang-switch { margin-right: 6px; }
-    header .lang-switch .code { display: none; }
-    header .lang-switch button { padding: 7px 8px; }
+    header .lang-switch summary { padding: 7px 8px; }
   }
   /* Narrow phones: the site link leaves the header to make room for the switch
      (the same link stays in the footer and on the sign-in screen). */
@@ -1248,10 +1261,20 @@
   </div>
   <div class="spacer"></div>
   <a class="about-top" href="https://driveradio.app/" target="_blank" rel="noopener">За Drive Radio ↗</a>
-  <div class="lang-switch" role="group" aria-label="Language / Език">
-    <button type="button" data-lang="bg" lang="bg" title="Български"><img src="flag-bg.svg" width="18" height="12" alt=""><span class="code">BG</span></button>
-    <button type="button" data-lang="en" lang="en" title="English"><img src="flag-gb.svg" width="18" height="12" alt=""><span class="code">EN</span></button>
-  </div>
+  <details class="lang-switch">
+    <summary aria-label="Language"><img id="langFlag" src="flag-bg.svg" width="18" height="12" alt=""><span id="langCode">BG</span><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+    <div class="menu" role="group" aria-label="Language">
+      <button type="button" data-lang="bg" lang="bg"><img src="flag-bg.svg" width="18" height="12" alt="">Български</button>
+      <button type="button" data-lang="en" lang="en"><img src="flag-gb.svg" width="18" height="12" alt="">English</button>
+      <button type="button" data-lang="el" lang="el"><img src="flag-gr.svg" width="18" height="12" alt="">Ελληνικά</button>
+      <button type="button" data-lang="it" lang="it"><img src="flag-it.svg" width="18" height="12" alt="">Italiano</button>
+      <button type="button" data-lang="ro" lang="ro"><img src="flag-ro.svg" width="18" height="12" alt="">Română</button>
+      <button type="button" data-lang="sr" lang="sr"><img src="flag-rs.svg" width="18" height="12" alt="">Srpski</button>
+      <button type="button" data-lang="tr" lang="tr"><img src="flag-tr.svg" width="18" height="12" alt="">Türkçe</button>
+      <button type="button" data-lang="ru" lang="ru"><img src="flag-ru.svg" width="18" height="12" alt="">Русский</button>
+      <button type="button" data-lang="uk" lang="uk"><img src="flag-ua.svg" width="18" height="12" alt="">Українська</button>
+    </div>
+  </details>
   <div class="user" id="userBar" style="display:none;">
     <img id="userPhoto" src="" alt="" style="display:none;">
     <span id="userEmail"></span>
@@ -1466,36 +1489,48 @@
 </div>
 
 <script>
-// Language of the web player: Bulgarian or English (2026-11-26).
-// Bulgarian is the source text in the markup and in the code; drTr() swaps it
-// for the English entry below. Order of choice: ?lang= in the link (the site
-// sends it), then the visitor's own earlier choice, then the browser: any
-// Bulgarian language or a Sofia clock means Bulgarian, everything else English.
-// Runs before the app script and before the first paint, so English visitors
-// never see Bulgarian flash by.
+// Language of the web player: the 9 languages of the app (2026-11-30;
+// BG/EN since 2026-11-26). Bulgarian is the source text in the markup and in
+// the code; drTr() swaps it for the entry of the chosen language below (EN,
+// then MORE[lang]; a text missing there falls back to English, not Bulgarian).
+// Order of choice: ?lang= in the link (the site sends it), then the visitor's
+// own earlier choice, then the browser: any Bulgarian language or a Sofia clock
+// means Bulgarian, otherwise the first browser language we have, else English.
+// Runs before the app script and before the first paint, so visitors never see
+// Bulgarian flash by.
 (function () {
   var KEY = 'driveRadioPlayerLang';
+  var SUPPORTED = ['bg', 'en', 'el', 'it', 'ro', 'sr', 'tr', 'ru', 'uk'];
+  var FLAG = { bg: 'bg', en: 'gb', el: 'gr', it: 'it', ro: 'ro', sr: 'rs', tr: 'tr', ru: 'ru', uk: 'ua' };
+  var ok = function (l) { return SUPPORTED.indexOf(l) >= 0; };
   var lang = null;
   var params = new URLSearchParams(location.search);
   var fromLink = params.get('lang');
-  if (fromLink === 'bg' || fromLink === 'en') {
+  if (ok(fromLink)) {
     lang = fromLink;
     try { localStorage.setItem(KEY, lang); } catch (e) {}
+  }
+  if (params.has('lang')) {
     params.delete('lang');
     var rest = params.toString();
     history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
   }
   if (!lang) {
-    try { var saved = localStorage.getItem(KEY); if (saved === 'bg' || saved === 'en') lang = saved; } catch (e) {}
+    try { var saved = localStorage.getItem(KEY); if (ok(saved)) lang = saved; } catch (e) {}
   }
   if (!lang) {
     var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
     var bgBrowser = langs.some(function (l) { return /^bg(-|$)/i.test(l); });
     var sofia = false;
     try { sofia = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Sofia'; } catch (e) {}
-    lang = (bgBrowser || sofia) ? 'bg' : 'en';
+    if (bgBrowser || sofia) lang = 'bg';
+    for (var i = 0; !lang && i < langs.length; i++) {
+      var base = String(langs[i]).toLowerCase().split('-')[0];
+      if (ok(base)) lang = base;
+    }
+    if (!lang) lang = 'en';
   }
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === 'sr' ? 'sr-Latn' : lang;
 
   var EN = {
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "The Drive Radio web player: find a radio station by name or country, add it to your favorites and listen on your computer or phone. With Premium your favorites are shared with the app.",
@@ -1628,27 +1663,966 @@
     "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Added to favorites. The link is http, so the browser may not play it; it works in the app.",
     "„{name}“ е добавена в любими.": "\"{name}\" was added to favorites."
   };
+  // Other app languages (2026-11-30), keyed by the same Bulgarian text as EN.
+  var MORE = {
+   "el": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Το web player του Drive Radio: βρες έναν ραδιοφωνικό σταθμό με το όνομα ή τη χώρα, πρόσθεσέ τον στα αγαπημένα και άκου από τον υπολογιστή ή το τηλέφωνο. Με Premium τα αγαπημένα είναι κοινά με την εφαρμογή.",
+    "За Drive Radio ↗": "Σχετικά με το Drive Radio ↗",
+    "Изход": "Αποσύνδεση",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Βρες έναν ραδιοφωνικό σταθμό με το όνομα ή τη χώρα, πρόσθεσέ τον στα αγαπημένα και άκου από τον υπολογιστή ή το τηλέφωνο. Αν έχεις την εφαρμογή Drive Radio, συνδέσου με τον ίδιο λογαριασμό.",
+    "Вход с Google": "Σύνδεση με Google",
+    "или с имейл": "ή με e-mail",
+    "Имейл": "E-mail",
+    "Парола (поне 6 символа)": "Κωδικός (τουλάχιστον 6 χαρακτήρες)",
+    "Вход с имейл": "Σύνδεση με e-mail",
+    "Нямаш акаунт?": "Δεν έχεις λογαριασμό;",
+    "Регистрирай се": "Εγγραφή",
+    "Какво е Drive Radio?": "Τι είναι το Drive Radio;",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "Τα ονόματα και τα λογότυπα των ραδιοφωνικών σταθμών ανήκουν στους αντίστοιχους δικαιούχους. Το Drive Radio είναι ανεξάρτητη εφαρμογή και δεν συνδέεται επίσημα με τους σταθμούς, εκτός αν αναφέρεται διαφορετικά. Για ερωτήσεις σχετικά με περιεχόμενο, δικαιώματα ή αιτήματα αφαίρεσης:",
+    "История": "Ιστορικό",
+    "История на песните": "Ιστορικό τραγουδιών",
+    "Добави в любими": "Προσθήκη στα αγαπημένα",
+    "Премахни от любими": "Αφαίρεση από τα αγαπημένα",
+    "Спряно": "Σταμάτησε",
+    "🎵 На живо": "🎵 Ζωντανά",
+    "Предишна": "Προηγούμενος",
+    "Предишна станция": "Προηγούμενος σταθμός",
+    "Следваща": "Επόμενος",
+    "Следваща станция": "Επόμενος σταθμός",
+    "Избери станция от списъка,": "Διάλεξε έναν σταθμό από τη λίστα",
+    "за да чуеш нещо.": "για να ακούσεις κάτι.",
+    "⭐ Любими": "⭐ Αγαπημένα",
+    "🔍 Търсене": "🔍 Αναζήτηση",
+    "Търси станция...": "Αναζήτηση σταθμού...",
+    "Държави": "Χώρες",
+    "Любимите ти се пазят в този браузър.": "Τα αγαπημένα σου φυλάσσονται σε αυτό το πρόγραμμα περιήγησης.",
+    "С Premium": "Με Premium",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "η λίστα είναι κοινή με την εφαρμογή Drive Radio στο τηλέφωνό σου: προσθέτεις σταθμό εκεί και εμφανίζεται και εδώ.",
+    "Как?": "Πώς;",
+    "Добави станция по stream линк": "Προσθήκη σταθμού με σύνδεσμο ροής",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Έχεις τον άμεσο σύνδεσμο ροής ενός σταθμού που δεν υπάρχει στην Αναζήτηση; Επικόλλησέ τον εδώ και πρόσθεσέ τον στα αγαπημένα.",
+    "Име на станцията (по желание)": "Όνομα σταθμού (προαιρετικό)",
+    "напр. Моето радио": "π.χ. Το ραδιόφωνό μου",
+    "Добави и пусни": "Προσθήκη και αναπαραγωγή",
+    "Добави": "Προσθήκη",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Ο σύνδεσμος ροής οδηγεί στον ίδιο τον ήχο, όχι στον ιστότοπο του σταθμού. Δεν τον έχεις; Στην εφαρμογή Drive Radio ανοίγεις τον ιστότοπο του σταθμού και η εφαρμογή βρίσκει μόνη της τη ροή. Με Premium ο σταθμός που προστέθηκε στην εφαρμογή εμφανίζεται και εδώ.",
+    "За приложението": "Σχετικά με την εφαρμογή",
+    "Политика за поверителност": "Πολιτική απορρήτου",
+    "Общи условия": "Όροι χρήσης",
+    "Drive Radio за Android": "Drive Radio για Android",
+    "Навигация": "Πλοήγηση",
+    "Музика": "Μουσική",
+    "Обаждане": "Κλήση",
+    "Настройки на бързите бутони": "Ρυθμίσεις γρήγορων κουμπιών",
+    "Настройки": "Ρυθμίσεις",
+    "Бързи бутони": "Γρήγορα κουμπιά",
+    "Обаждане: име на прекия път в Shortcuts": "Κλήση: όνομα της συντόμευσης στις Συντομεύσεις",
+    "напр. Обади се": "π.χ. Κλήση σπίτι",
+    "Празно = бутонът още не е настроен.": "Κενό = το κουμπί δεν έχει ρυθμιστεί ακόμη.",
+    "Готово": "Έτοιμο",
+    "Затвори": "Κλείσιμο",
+    "Един списък навсякъде": "Μία λίστα παντού",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "Η ακρόαση είναι δωρεάν, εδώ και στην εφαρμογή. Το Premium προσθέτει ευκολίες, ανάμεσά τους μια κοινή λίστα αγαπημένων ανάμεσα στο τηλέφωνο και το πρόγραμμα περιήγησης.",
+    "Любимите от телефона се появяват тук и обратно": "Τα αγαπημένα από το τηλέφωνο εμφανίζονται εδώ, και αντίστροφα",
+    "История на изсвирените песни": "Ιστορικό των τραγουδιών που έπαιξαν",
+    "Резервно копие на списъка в профила ти": "Αντίγραφο ασφαλείας της λίστας στον λογαριασμό σου",
+    "Отвори в Google Play": "Άνοιγμα στο Google Play",
+    "По-късно": "Αργότερα",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Το Premium αγοράζεται στην εφαρμογή για Android. Συνδέσου εδώ με τον ίδιο λογαριασμό και η λίστα γίνεται κοινή.",
+    "Излизане от профила?": "Αποσύνδεση από τον λογαριασμό;",
+    "Смени профила": "Αλλαγή λογαριασμού",
+    "Отказ": "Ακύρωση",
+    "Влязъл си като {email}.": "Έχεις συνδεθεί ως {email}.",
+    "Историята е Premium функция": "Το ιστορικό είναι λειτουργία Premium",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Δες τα τελευταία τραγούδια που έπαιξαν σε όλους τους σταθμούς – με εξώφυλλα και ώρα μετάδοσης, συγχρονισμένα ανάμεσα σε τηλέφωνο και υπολογιστή.",
+    "Търси песен, изпълнител или станция...": "Αναζήτηση τραγουδιού, καλλιτέχνη ή σταθμού...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Δεν υπάρχει ακόμη ιστορικό – βάλε ραδιόφωνο και έλα ξανά αργότερα.",
+    "Днес": "Σήμερα",
+    "Вчера": "Χθες",
+    "Търси държава...": "Αναζήτηση χώρας...",
+    "Нищо не съвпада.": "Δεν βρέθηκε τίποτα.",
+    "Неуспешен вход: ": "Η σύνδεση απέτυχε: ",
+    "Регистрация": "Εγγραφή",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Έχεις ήδη λογαριασμό; <a href=\"#\" id=\"authToggleLink\">Σύνδεση</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Δεν έχεις λογαριασμό; <a href=\"#\" id=\"authToggleLink\">Εγγραφή</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Υπάρχει ήδη λογαριασμός με αυτό το e-mail – δοκίμασε να συνδεθείς αντί για εγγραφή.",
+    "Паролата трябва да е поне 6 символа.": "Ο κωδικός πρέπει να έχει τουλάχιστον 6 χαρακτήρες.",
+    "Невалиден имейл адрес.": "Μη έγκυρη διεύθυνση e-mail.",
+    "Грешен имейл или парола.": "Λάθος e-mail ή κωδικός.",
+    "Нещо се обърка: ": "Κάτι πήγε στραβά: ",
+    "Неуспешна смяна на профила: ": "Η αλλαγή λογαριασμού απέτυχε: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "Η αλλαγή στα αγαπημένα δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.",
+    "Отвори": "Άνοιγμα",
+    "Натисни бутон на дистанционното…": "Πάτησε ένα κουμπί στο τηλεχειριστήριο…",
+    "Натисни ▶ за пускане": "Πάτησε ▶ για αναπαραγωγή",
+    "На пауза": "Σε παύση",
+    "Свързване…": "Σύνδεση…",
+    "Търся защитена версия на станцията…": "Αναζητώ ασφαλή έκδοση του σταθμού…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "Αυτός ο σταθμός έχει παλιά διεύθυνση (http) και το πρόγραμμα περιήγησης δεν τον παίζει. Στην εφαρμογή Drive Radio λειτουργεί.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "Ο σταθμός δεν αποκρίνεται. Δοκίμασε αργότερα ή διάλεξε άλλον.",
+    "Пускаме защитената версия на станцията.": "Παίζει η ασφαλής έκδοση του σταθμού.",
+    "🔗 Твой адрес": "🔗 Δικός σου σύνδεσμος",
+    "Твой адрес": "Δικός σου σύνδεσμος",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Δεν έχεις ακόμη αγαπημένους σταθμούς. Βρες έναν στην «Αναζήτηση» και άγγιξε το ☆.",
+    "Плъзни за пренареждане": "Σύρε για αλλαγή σειράς",
+    "Поп": "Ποπ",
+    "Рок": "Ροκ",
+    "Поп-фолк": "Ποπ-φολκ",
+    "Фолк": "Λαϊκά",
+    "Новини": "Ειδήσεις",
+    "Денс": "Dance",
+    "Ретро": "Ρετρό",
+    "Джаз": "Τζαζ",
+    "Класика": "Κλασική",
+    "Хип-хоп": "Χιπ-χοπ",
+    "Релакс": "Χαλαρή",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "Δεν βρίσκεις τον σταθμό; Πρόσθεσέ τον από την εφαρμογή Drive Radio: ανοίγεις τον ιστότοπο του σταθμού και η εφαρμογή βρίσκει μόνη της τη ροή. Με Premium ο σταθμός εμφανίζεται και εδώ.",
+    "станция": "σταθμός",
+    "станции": "σταθμοί",
+    " (има още за зареждане)": " (υπάρχουν κι άλλοι για φόρτωση)",
+    "Зареждане…": "Φόρτωση…",
+    "Няма станция с това име.": "Δεν υπάρχει σταθμός με αυτό το όνομα.",
+    "Няма станции в този жанр тук.": "Δεν υπάρχουν σταθμοί αυτού του είδους εδώ.",
+    "Не успяхме да заредим станции. Опитай отново.": "Δεν φόρτωσαν οι σταθμοί. Δοκίμασε ξανά.",
+    "Скрий": "Απόκρυψη",
+    "Още станции": "Περισσότεροι σταθμοί",
+    "Зареди още": "Φόρτωση περισσότερων",
+    "Не успяхме да заредим списъка. Опитай отново.": "Δεν φόρτωσε η λίστα. Δοκίμασε ξανά.",
+    "Търси станция по име...": "Αναζήτηση σταθμού με το όνομα...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Αυτός ο σύνδεσμος δεν παίζει. Μάλλον είναι η διεύθυνση του ιστότοπου του σταθμού και όχι ο σύνδεσμος ροής. Βρες τον σταθμό στην Αναζήτηση ή πρόσθεσέ τον από την εφαρμογή Drive Radio – βρίσκει μόνη της τη ροή από τον ιστότοπο.",
+    "Постави stream линка на радиото.": "Επικόλλησε τον σύνδεσμο ροής του σταθμού.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Αυτό δεν μοιάζει με σύνδεσμο. Πρέπει να ξεκινά με https:// ή http://",
+    "Проверявам линка…": "Ελέγχω τον σύνδεσμο…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Προστέθηκε στα αγαπημένα. Ο σύνδεσμος είναι http, οπότε το πρόγραμμα περιήγησης μπορεί να μην τον παίξει· στην εφαρμογή λειτουργεί.",
+    "„{name}“ е добавена в любими.": "Το «{name}» προστέθηκε στα αγαπημένα."
+   },
+   "it": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Il web player di Drive Radio: trova una stazione radio per nome o paese, aggiungila ai preferiti e ascolta dal computer o dal telefono. Con Premium i preferiti sono condivisi con l'app.",
+    "За Drive Radio ↗": "Info su Drive Radio ↗",
+    "Изход": "Esci",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Trova una stazione radio per nome o paese, aggiungila ai preferiti e ascolta dal computer o dal telefono. Se hai l'app Drive Radio, accedi con lo stesso account.",
+    "Вход с Google": "Accedi con Google",
+    "или с имейл": "oppure con l'e-mail",
+    "Имейл": "E-mail",
+    "Парола (поне 6 символа)": "Password (almeno 6 caratteri)",
+    "Вход с имейл": "Accedi con l'e-mail",
+    "Нямаш акаунт?": "Non hai un account?",
+    "Регистрирай се": "Registrati",
+    "Какво е Drive Radio?": "Cos'è Drive Radio?",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "I nomi e i loghi delle stazioni radio appartengono ai rispettivi titolari dei diritti. Drive Radio è un'app indipendente e non è affiliata ufficialmente alle stazioni, salvo diversa indicazione. Per domande su contenuti, diritti o richieste di rimozione:",
+    "История": "Cronologia",
+    "История на песните": "Cronologia dei brani",
+    "Добави в любими": "Aggiungi ai preferiti",
+    "Премахни от любими": "Rimuovi dai preferiti",
+    "Спряно": "Fermato",
+    "🎵 На живо": "🎵 In diretta",
+    "Предишна": "Precedente",
+    "Предишна станция": "Stazione precedente",
+    "Следваща": "Successiva",
+    "Следваща станция": "Stazione successiva",
+    "Избери станция от списъка,": "Scegli una stazione dalla lista",
+    "за да чуеш нещо.": "per ascoltare qualcosa.",
+    "⭐ Любими": "⭐ Preferiti",
+    "🔍 Търсене": "🔍 Cerca",
+    "Търси станция...": "Cerca una stazione...",
+    "Държави": "Paesi",
+    "Любимите ти се пазят в този браузър.": "I tuoi preferiti sono salvati in questo browser.",
+    "С Premium": "Con Premium",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "la lista è condivisa con l'app Drive Radio sul tuo telefono: aggiungi una stazione lì e compare anche qui.",
+    "Как?": "Come?",
+    "Добави станция по stream линк": "Aggiungi una stazione con il link dello stream",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Hai il link diretto dello stream di una stazione che non c'è in Cerca? Incollalo qui e aggiungilo ai preferiti.",
+    "Име на станцията (по желание)": "Nome della stazione (facoltativo)",
+    "напр. Моето радио": "es. La mia radio",
+    "Добави и пусни": "Aggiungi e ascolta",
+    "Добави": "Aggiungi",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Il link dello stream porta all'audio vero e proprio, non al sito della radio. Non ce l'hai? Nell'app Drive Radio apri il sito della radio e l'app trova lo stream da sola. Con Premium la stazione aggiunta nell'app compare anche qui.",
+    "За приложението": "Info sull'app",
+    "Политика за поверителност": "Informativa sulla privacy",
+    "Общи условия": "Condizioni d'uso",
+    "Drive Radio за Android": "Drive Radio per Android",
+    "Навигация": "Navigazione",
+    "Музика": "Musica",
+    "Обаждане": "Chiamata",
+    "Настройки на бързите бутони": "Impostazioni dei pulsanti rapidi",
+    "Настройки": "Impostazioni",
+    "Бързи бутони": "Pulsanti rapidi",
+    "Обаждане: име на прекия път в Shortcuts": "Chiamata: nome della scorciatoia in Comandi Rapidi",
+    "напр. Обади се": "es. Chiama casa",
+    "Празно = бутонът още не е настроен.": "Vuoto = il pulsante non è ancora configurato.",
+    "Готово": "Fatto",
+    "Затвори": "Chiudi",
+    "Един списък навсякъде": "Una lista ovunque",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "L'ascolto è gratuito, qui e nell'app. Premium aggiunge comodità, tra cui una lista di preferiti condivisa tra telefono e browser.",
+    "Любимите от телефона се появяват тук и обратно": "I preferiti del telefono compaiono qui, e viceversa",
+    "История на изсвирените песни": "Cronologia dei brani trasmessi",
+    "Резервно копие на списъка в профила ти": "Una copia di backup della lista nel tuo account",
+    "Отвори в Google Play": "Apri in Google Play",
+    "По-късно": "Più tardi",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Premium si acquista nell'app per Android. Accedi qui con lo stesso account e la lista diventa condivisa.",
+    "Излизане от профила?": "Uscire dall'account?",
+    "Смени профила": "Cambia account",
+    "Отказ": "Annulla",
+    "Влязъл си като {email}.": "Hai effettuato l'accesso come {email}.",
+    "Историята е Premium функция": "La cronologia è una funzione Premium",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Guarda gli ultimi brani trasmessi da tutte le stazioni, con copertine e orario di messa in onda, sincronizzati tra telefono e computer.",
+    "Търси песен, изпълнител или станция...": "Cerca un brano, un artista o una stazione...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Nessuna cronologia per ora: accendi la radio e torna più tardi.",
+    "Днес": "Oggi",
+    "Вчера": "Ieri",
+    "Търси държава...": "Cerca un paese...",
+    "Нищо не съвпада.": "Nessun risultato.",
+    "Неуспешен вход: ": "Accesso non riuscito: ",
+    "Регистрация": "Registrazione",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Hai già un account? <a href=\"#\" id=\"authToggleLink\">Accedi</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Non hai un account? <a href=\"#\" id=\"authToggleLink\">Registrati</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Esiste già un account con questa e-mail: prova ad accedere invece di registrarti.",
+    "Паролата трябва да е поне 6 символа.": "La password deve avere almeno 6 caratteri.",
+    "Невалиден имейл адрес.": "Indirizzo e-mail non valido.",
+    "Грешен имейл или парола.": "E-mail o password errate.",
+    "Нещо се обърка: ": "Qualcosa è andato storto: ",
+    "Неуспешна смяна на профила: ": "Impossibile cambiare account: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "La modifica ai preferiti non è stata salvata. Controlla la connessione e riprova.",
+    "Отвори": "Apri",
+    "Натисни бутон на дистанционното…": "Premi un tasto sul telecomando…",
+    "Натисни ▶ за пускане": "Premi ▶ per ascoltare",
+    "На пауза": "In pausa",
+    "Свързване…": "Connessione…",
+    "Търся защитена версия на станцията…": "Cerco una versione sicura della stazione…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "Questa stazione ha un indirizzo vecchio (http) e il browser non la riproduce. Nell'app Drive Radio funziona.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "La stazione non risponde. Riprova più tardi o scegline un'altra.",
+    "Пускаме защитената версия на станцията.": "Stai ascoltando la versione sicura della stazione.",
+    "🔗 Твой адрес": "🔗 Il tuo link",
+    "Твой адрес": "Il tuo link",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Nessuna stazione preferita per ora. Trovane una in \"Cerca\" e tocca ☆.",
+    "Плъзни за пренареждане": "Trascina per riordinare",
+    "Поп": "Pop",
+    "Рок": "Rock",
+    "Поп-фолк": "Pop-folk",
+    "Фолк": "Folk",
+    "Новини": "Notizie",
+    "Денс": "Dance",
+    "Ретро": "Retrò",
+    "Джаз": "Jazz",
+    "Класика": "Classica",
+    "Хип-хоп": "Hip-hop",
+    "Релакс": "Relax",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "Non trovi la stazione? Aggiungila dall'app Drive Radio: apri il sito della radio e l'app trova lo stream da sola. Con Premium la stazione compare anche qui.",
+    "станция": "stazione",
+    "станции": "stazioni",
+    " (има още за зареждане)": " (altre da caricare)",
+    "Зареждане…": "Caricamento…",
+    "Няма станция с това име.": "Nessuna stazione con questo nome.",
+    "Няма станции в този жанр тук.": "Nessuna stazione di questo genere qui.",
+    "Не успяхме да заредим станции. Опитай отново.": "Impossibile caricare le stazioni. Riprova.",
+    "Скрий": "Nascondi",
+    "Още станции": "Altre stazioni",
+    "Зареди още": "Carica altre",
+    "Не успяхме да заредим списъка. Опитай отново.": "Impossibile caricare la lista. Riprova.",
+    "Търси станция по име...": "Cerca una stazione per nome...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Questo link non suona. Probabilmente è l'indirizzo del sito della radio, non il link dello stream. Trova la stazione in Cerca o aggiungila dall'app Drive Radio, che trova lo stream dal sito da sola.",
+    "Постави stream линка на радиото.": "Incolla il link dello stream della radio.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Non sembra un link. Deve iniziare con https:// o http://",
+    "Проверявам линка…": "Controllo il link…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Aggiunta ai preferiti. Il link è http, quindi il browser potrebbe non riprodurla; nell'app funziona.",
+    "„{name}“ е добавена в любими.": "\"{name}\" è stata aggiunta ai preferiti."
+   },
+   "ro": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Playerul web Drive Radio: găsește un post de radio după nume sau țară, adaugă-l la favorite și ascultă de pe calculator sau telefon. Cu Premium favoritele sunt comune cu aplicația.",
+    "За Drive Radio ↗": "Despre Drive Radio ↗",
+    "Изход": "Ieșire",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Găsește un post de radio după nume sau țară, adaugă-l la favorite și ascultă de pe calculator sau telefon. Dacă ai aplicația Drive Radio, conectează-te cu același cont.",
+    "Вход с Google": "Conectare cu Google",
+    "или с имейл": "sau cu e-mail",
+    "Имейл": "E-mail",
+    "Парола (поне 6 символа)": "Parolă (cel puțin 6 caractere)",
+    "Вход с имейл": "Conectare cu e-mail",
+    "Нямаш акаунт?": "Nu ai cont?",
+    "Регистрирай се": "Înregistrează-te",
+    "Какво е Drive Radio?": "Ce este Drive Radio?",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "Numele și siglele posturilor de radio aparțin deținătorilor drepturilor respective. Drive Radio este o aplicație independentă și nu este afiliată oficial posturilor, dacă nu se precizează altfel. Pentru întrebări despre conținut, drepturi sau cereri de eliminare:",
+    "История": "Istoric",
+    "История на песните": "Istoricul pieselor",
+    "Добави в любими": "Adaugă la favorite",
+    "Премахни от любими": "Elimină din favorite",
+    "Спряно": "Oprit",
+    "🎵 На живо": "🎵 Live",
+    "Предишна": "Anterior",
+    "Предишна станция": "Postul anterior",
+    "Следваща": "Următor",
+    "Следваща станция": "Postul următor",
+    "Избери станция от списъка,": "Alege un post din listă",
+    "за да чуеш нещо.": "ca să auzi ceva.",
+    "⭐ Любими": "⭐ Favorite",
+    "🔍 Търсене": "🔍 Căutare",
+    "Търси станция...": "Caută un post...",
+    "Държави": "Țări",
+    "Любимите ти се пазят в този браузър.": "Favoritele tale sunt păstrate în acest browser.",
+    "С Premium": "Cu Premium",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "lista este comună cu aplicația Drive Radio de pe telefonul tău: adaugi un post acolo și apare și aici.",
+    "Как?": "Cum?",
+    "Добави станция по stream линк": "Adaugă un post prin linkul fluxului",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Ai linkul direct al fluxului unui post care nu apare în Căutare? Lipește-l aici și adaugă-l la favorite.",
+    "Име на станцията (по желание)": "Numele postului (opțional)",
+    "напр. Моето радио": "ex. Radioul meu",
+    "Добави и пусни": "Adaugă și pornește",
+    "Добави": "Adaugă",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Linkul fluxului duce la sunetul propriu-zis, nu la site-ul radioului. Nu îl ai? În aplicația Drive Radio deschizi site-ul radioului și aplicația găsește singură fluxul. Cu Premium postul adăugat în aplicație apare și aici.",
+    "За приложението": "Despre aplicație",
+    "Политика за поверителност": "Politica de confidențialitate",
+    "Общи условия": "Termeni de utilizare",
+    "Drive Radio за Android": "Drive Radio pentru Android",
+    "Навигация": "Navigație",
+    "Музика": "Muzică",
+    "Обаждане": "Apel",
+    "Настройки на бързите бутони": "Setările butoanelor rapide",
+    "Настройки": "Setări",
+    "Бързи бутони": "Butoane rapide",
+    "Обаждане: име на прекия път в Shortcuts": "Apel: numele comenzii în Comenzi rapide",
+    "напр. Обади се": "ex. Sună acasă",
+    "Празно = бутонът още не е настроен.": "Gol = butonul nu este configurat încă.",
+    "Готово": "Gata",
+    "Затвори": "Închide",
+    "Един списък навсякъде": "O singură listă peste tot",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "Ascultarea este gratuită, aici și în aplicație. Premium adaugă confort, printre care o listă de favorite comună între telefon și browser.",
+    "Любимите от телефона се появяват тук и обратно": "Favoritele de pe telefon apar aici, și invers",
+    "История на изсвирените песни": "Istoricul pieselor difuzate",
+    "Резервно копие на списъка в профила ти": "O copie de rezervă a listei în contul tău",
+    "Отвори в Google Play": "Deschide în Google Play",
+    "По-късно": "Mai târziu",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Premium se cumpără în aplicația pentru Android. Conectează-te aici cu același cont și lista devine comună.",
+    "Излизане от профила?": "Ieși din cont?",
+    "Смени профила": "Schimbă contul",
+    "Отказ": "Anulează",
+    "Влязъл си като {email}.": "Ești conectat ca {email}.",
+    "Историята е Premium функция": "Istoricul este o funcție Premium",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Vezi ultimele piese difuzate de toate posturile, cu coperți și ora difuzării, sincronizate între telefon și calculator.",
+    "Търси песен, изпълнител или станция...": "Caută o piesă, un artist sau un post...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Încă nu există istoric – pornește radioul și revino mai târziu.",
+    "Днес": "Azi",
+    "Вчера": "Ieri",
+    "Търси държава...": "Caută o țară...",
+    "Нищо не съвпада.": "Nicio potrivire.",
+    "Неуспешен вход: ": "Conectarea a eșuat: ",
+    "Регистрация": "Înregistrare",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Ai deja cont? <a href=\"#\" id=\"authToggleLink\">Conectează-te</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Nu ai cont? <a href=\"#\" id=\"authToggleLink\">Înregistrează-te</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Există deja un cont cu acest e-mail – încearcă să te conectezi în loc să te înregistrezi.",
+    "Паролата трябва да е поне 6 символа.": "Parola trebuie să aibă cel puțin 6 caractere.",
+    "Невалиден имейл адрес.": "Adresă de e-mail invalidă.",
+    "Грешен имейл или парола.": "E-mail sau parolă greșită.",
+    "Нещо се обърка: ": "Ceva nu a mers: ",
+    "Неуспешна смяна на профила: ": "Schimbarea contului a eșuat: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "Modificarea la favorite nu a fost salvată. Verifică conexiunea și încearcă din nou.",
+    "Отвори": "Deschide",
+    "Натисни бутон на дистанционното…": "Apasă un buton pe telecomandă…",
+    "Натисни ▶ за пускане": "Apasă ▶ ca să pornești",
+    "На пауза": "Pe pauză",
+    "Свързване…": "Se conectează…",
+    "Търся защитена версия на станцията…": "Caut o versiune securizată a postului…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "Acest post are o adresă veche (http) și browserul nu îl redă. În aplicația Drive Radio funcționează.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "Postul nu răspunde. Încearcă mai târziu sau alege altul.",
+    "Пускаме защитената версия на станцията.": "Se redă versiunea securizată a postului.",
+    "🔗 Твой адрес": "🔗 Linkul tău",
+    "Твой адрес": "Linkul tău",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Încă nu ai posturi favorite. Găsește unul în „Căutare” și atinge ☆.",
+    "Плъзни за пренареждане": "Trage pentru a reordona",
+    "Поп": "Pop",
+    "Рок": "Rock",
+    "Поп-фолк": "Pop-folk",
+    "Фолк": "Populară",
+    "Новини": "Știri",
+    "Денс": "Dance",
+    "Ретро": "Retro",
+    "Джаз": "Jazz",
+    "Класика": "Clasică",
+    "Хип-хоп": "Hip-hop",
+    "Релакс": "Relaxare",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "Nu găsești postul? Adaugă-l din aplicația Drive Radio: deschizi site-ul radioului și aplicația găsește singură fluxul. Cu Premium postul apare și aici.",
+    "станция": "post",
+    "станции": "posturi",
+    " (има още за зареждане)": " (mai sunt de încărcat)",
+    "Зареждане…": "Se încarcă…",
+    "Няма станция с това име.": "Niciun post cu acest nume.",
+    "Няма станции в този жанр тук.": "Niciun post din acest gen aici.",
+    "Не успяхме да заредим станции. Опитай отново.": "Posturile nu s-au putut încărca. Încearcă din nou.",
+    "Скрий": "Ascunde",
+    "Още станции": "Mai multe posturi",
+    "Зареди още": "Încarcă mai multe",
+    "Не успяхме да заредим списъка. Опитай отново.": "Lista nu s-a putut încărca. Încearcă din nou.",
+    "Търси станция по име...": "Caută un post după nume...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Acest link nu cântă. Probabil este adresa site-ului radioului, nu linkul fluxului. Găsește postul în Căutare sau adaugă-l din aplicația Drive Radio – ea găsește singură fluxul pe site.",
+    "Постави stream линка на радиото.": "Lipește linkul fluxului radioului.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Nu pare a fi un link. Trebuie să înceapă cu https:// sau http://",
+    "Проверявам линка…": "Verific linkul…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Adăugat la favorite. Linkul este http, așa că browserul s-ar putea să nu îl redea; în aplicație funcționează.",
+    "„{name}“ е добавена в любими.": "„{name}” a fost adăugat la favorite."
+   },
+   "sr": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Drive Radio veb plejer: pronađi radio stanicu po imenu ili zemlji, dodaj je u omiljene i slušaj na računaru ili telefonu. Uz Premium omiljene stanice su zajedničke sa aplikacijom.",
+    "За Drive Radio ↗": "O Drive Radio ↗",
+    "Изход": "Odjava",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Pronađi radio stanicu po imenu ili zemlji, dodaj je u omiljene i slušaj na računaru ili telefonu. Ako imaš aplikaciju Drive Radio, prijavi se istim nalogom.",
+    "Вход с Google": "Prijava preko Google-a",
+    "или с имейл": "ili e-poštom",
+    "Имейл": "E-pošta",
+    "Парола (поне 6 символа)": "Lozinka (najmanje 6 znakova)",
+    "Вход с имейл": "Prijava e-poštom",
+    "Нямаш акаунт?": "Nemaš nalog?",
+    "Регистрирай се": "Registruj se",
+    "Какво е Drive Radio?": "Šta je Drive Radio?",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "Imena i logotipi radio stanica pripadaju njihovim vlasnicima prava. Drive Radio je nezavisna aplikacija i nije zvanično povezana sa stanicama, osim ako nije drugačije navedeno. Za pitanja o sadržaju, pravima ili zahtevima za uklanjanje:",
+    "История": "Istorija",
+    "История на песните": "Istorija pesama",
+    "Добави в любими": "Dodaj u omiljene",
+    "Премахни от любими": "Ukloni iz omiljenih",
+    "Спряно": "Zaustavljeno",
+    "🎵 На живо": "🎵 Uživo",
+    "Предишна": "Prethodna",
+    "Предишна станция": "Prethodna stanica",
+    "Следваща": "Sledeća",
+    "Следваща станция": "Sledeća stanica",
+    "Избери станция от списъка,": "Izaberi stanicu sa liste",
+    "за да чуеш нещо.": "da nešto čuješ.",
+    "⭐ Любими": "⭐ Omiljene",
+    "🔍 Търсене": "🔍 Pretraga",
+    "Търси станция...": "Traži stanicu...",
+    "Държави": "Zemlje",
+    "Любимите ти се пазят в този браузър.": "Tvoje omiljene stanice čuvaju se u ovom pregledaču.",
+    "С Premium": "Uz Premium",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "lista je zajednička sa aplikacijom Drive Radio na tvom telefonu: dodaš stanicu tamo i pojavi se i ovde.",
+    "Как?": "Kako?",
+    "Добави станция по stream линк": "Dodaj stanicu preko linka strima",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Imaš direktan link strima stanice koje nema u Pretrazi? Nalepi ga ovde i dodaj u omiljene.",
+    "Име на станцията (по желание)": "Ime stanice (po želji)",
+    "напр. Моето радио": "npr. Moj radio",
+    "Добави и пусни": "Dodaj i pusti",
+    "Добави": "Dodaj",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Link strima vodi do samog zvuka, a ne do sajta radija. Nemaš ga? U aplikaciji Drive Radio otvoriš sajt radija i aplikacija sama pronađe strim. Uz Premium stanica dodata u aplikaciji pojavi se i ovde.",
+    "За приложението": "O aplikaciji",
+    "Политика за поверителност": "Politika privatnosti",
+    "Общи условия": "Uslovi korišćenja",
+    "Drive Radio за Android": "Drive Radio za Android",
+    "Навигация": "Navigacija",
+    "Музика": "Muzika",
+    "Обаждане": "Poziv",
+    "Настройки на бързите бутони": "Podešavanja brzih tastera",
+    "Настройки": "Podešavanja",
+    "Бързи бутони": "Brzi tasteri",
+    "Обаждане: име на прекия път в Shortcuts": "Poziv: ime prečice u aplikaciji Prečice",
+    "напр. Обади се": "npr. Pozovi kući",
+    "Празно = бутонът още не е настроен.": "Prazno = taster još nije podešen.",
+    "Готово": "Gotovo",
+    "Затвори": "Zatvori",
+    "Един списък навсякъде": "Jedna lista svuda",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "Slušanje je besplatno, ovde i u aplikaciji. Premium donosi dodatne pogodnosti, među njima zajedničku listu omiljenih između telefona i pregledača.",
+    "Любимите от телефона се появяват тук и обратно": "Omiljene sa telefona pojavljuju se ovde, i obrnuto",
+    "История на изсвирените песни": "Istorija puštenih pesama",
+    "Резервно копие на списъка в профила ти": "Rezervna kopija liste na tvom nalogu",
+    "Отвори в Google Play": "Otvori u Google Play",
+    "По-късно": "Kasnije",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Premium se kupuje u aplikaciji za Android. Prijavi se ovde istim nalogom i lista postaje zajednička.",
+    "Излизане от профила?": "Odjaviti se sa naloga?",
+    "Смени профила": "Promeni nalog",
+    "Отказ": "Otkaži",
+    "Влязъл си като {email}.": "Prijavljen si kao {email}.",
+    "Историята е Premium функция": "Istorija je Premium funkcija",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Pogledaj poslednje puštene pesme sa svih stanica – sa omotima i vremenom emitovanja, sinhronizovano između telefona i računara.",
+    "Търси песен, изпълнител или станция...": "Traži pesmu, izvođača ili stanicu...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Još nema istorije – pusti radio i vrati se kasnije.",
+    "Днес": "Danas",
+    "Вчера": "Juče",
+    "Търси държава...": "Traži zemlju...",
+    "Нищо не съвпада.": "Ništa se ne poklapa.",
+    "Неуспешен вход: ": "Prijava nije uspela: ",
+    "Регистрация": "Registracija",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Već imaš nalog? <a href=\"#\" id=\"authToggleLink\">Prijavi se</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Nemaš nalog? <a href=\"#\" id=\"authToggleLink\">Registruj se</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Već postoji nalog sa ovom e-poštom – pokušaj da se prijaviš umesto registracije.",
+    "Паролата трябва да е поне 6 символа.": "Lozinka mora imati najmanje 6 znakova.",
+    "Невалиден имейл адрес.": "Nevažeća adresa e-pošte.",
+    "Грешен имейл или парола.": "Pogrešna e-pošta ili lozinka.",
+    "Нещо се обърка: ": "Nešto nije u redu: ",
+    "Неуспешна смяна на профила: ": "Promena naloga nije uspela: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "Promena u omiljenima nije sačuvana. Proveri vezu i pokušaj ponovo.",
+    "Отвори": "Otvori",
+    "Натисни бутон на дистанционното…": "Pritisni taster na daljinskom…",
+    "Натисни ▶ за пускане": "Pritisni ▶ za puštanje",
+    "На пауза": "Pauzirano",
+    "Свързване…": "Povezivanje…",
+    "Търся защитена версия на станцията…": "Tražim zaštićenu verziju stanice…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "Ova stanica ima staru adresu (http) i pregledač je ne pušta. U aplikaciji Drive Radio radi.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "Stanica ne odgovara. Pokušaj kasnije ili izaberi drugu.",
+    "Пускаме защитената версия на станцията.": "Pušta se zaštićena verzija stanice.",
+    "🔗 Твой адрес": "🔗 Tvoj link",
+    "Твой адрес": "Tvoj link",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Još nemaš omiljenih stanica. Pronađi stanicu u „Pretrazi“ i dodirni ☆.",
+    "Плъзни за пренареждане": "Prevuci za promenu redosleda",
+    "Поп": "Pop",
+    "Рок": "Rok",
+    "Поп-фолк": "Pop-folk",
+    "Фолк": "Narodna",
+    "Новини": "Vesti",
+    "Денс": "Dens",
+    "Ретро": "Retro",
+    "Джаз": "Džez",
+    "Класика": "Klasika",
+    "Хип-хоп": "Hip-hop",
+    "Релакс": "Opuštanje",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "Ne nalaziš stanicu? Dodaj je iz aplikacije Drive Radio: otvoriš sajt radija i aplikacija sama pronađe strim. Uz Premium stanica se pojavi i ovde.",
+    "станция": "stanica",
+    "станции": "stanica",
+    " (има още за зареждане)": " (ima još za učitavanje)",
+    "Зареждане…": "Učitavanje…",
+    "Няма станция с това име.": "Nema stanice sa tim imenom.",
+    "Няма станции в този жанр тук.": "Ovde nema stanica tog žanra.",
+    "Не успяхме да заредим станции. Опитай отново.": "Učitavanje stanica nije uspelo. Pokušaj ponovo.",
+    "Скрий": "Sakrij",
+    "Още станции": "Još stanica",
+    "Зареди още": "Učitaj još",
+    "Не успяхме да заредим списъка. Опитай отново.": "Učitavanje liste nije uspelo. Pokušaj ponovo.",
+    "Търси станция по име...": "Traži stanicu po imenu...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Ovaj link ne svira. Verovatno je to adresa sajta radija, a ne link strima. Pronađi stanicu u Pretrazi ili je dodaj iz aplikacije Drive Radio – ona sama pronalazi strim sa sajta.",
+    "Постави stream линка на радиото.": "Nalepi link strima radija.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Ovo ne liči na link. Treba da počinje sa https:// ili http://",
+    "Проверявам линка…": "Proveravam link…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Dodato u omiljene. Link je http, pa pregledač možda neće da je pusti; u aplikaciji radi.",
+    "„{name}“ е добавена в любими.": "„{name}“ je dodata u omiljene."
+   },
+   "tr": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Drive Radio web oynatıcı: bir radyo istasyonunu adına veya ülkesine göre bul, favorilerine ekle ve bilgisayarından ya da telefonundan dinle. Premium ile favorilerin uygulamayla ortaktır.",
+    "За Drive Radio ↗": "Drive Radio hakkında ↗",
+    "Изход": "Çıkış",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Bir radyo istasyonunu adına veya ülkesine göre bul, favorilerine ekle ve bilgisayarından ya da telefonundan dinle. Drive Radio uygulaman varsa aynı hesapla giriş yap.",
+    "Вход с Google": "Google ile giriş yap",
+    "или с имейл": "veya e-posta ile",
+    "Имейл": "E-posta",
+    "Парола (поне 6 символа)": "Şifre (en az 6 karakter)",
+    "Вход с имейл": "E-posta ile giriş yap",
+    "Нямаш акаунт?": "Hesabın yok mu?",
+    "Регистрирай се": "Kaydol",
+    "Какво е Drive Radio?": "Drive Radio nedir?",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "Radyo istasyonlarının adları ve logoları ilgili hak sahiplerine aittir. Drive Radio bağımsız bir uygulamadır ve aksi belirtilmedikçe istasyonlarla resmi bir bağlantısı yoktur. İçerik, haklar veya kaldırma talepleriyle ilgili sorular için:",
+    "История": "Geçmiş",
+    "История на песните": "Şarkı geçmişi",
+    "Добави в любими": "Favorilere ekle",
+    "Премахни от любими": "Favorilerden çıkar",
+    "Спряно": "Durduruldu",
+    "🎵 На живо": "🎵 Canlı",
+    "Предишна": "Önceki",
+    "Предишна станция": "Önceki istasyon",
+    "Следваща": "Sonraki",
+    "Следваща станция": "Sonraki istasyon",
+    "Избери станция от списъка,": "Listeden bir istasyon seç,",
+    "за да чуеш нещо.": "dinlemeye başla.",
+    "⭐ Любими": "⭐ Favoriler",
+    "🔍 Търсене": "🔍 Ara",
+    "Търси станция...": "İstasyon ara...",
+    "Държави": "Ülkeler",
+    "Любимите ти се пазят в този браузър.": "Favorilerin bu tarayıcıda saklanır.",
+    "С Premium": "Premium ile",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "listen telefonundaki Drive Radio uygulamasıyla ortaktır: orada bir istasyon eklersin, burada da görünür.",
+    "Как?": "Nasıl?",
+    "Добави станция по stream линк": "Yayın linkiyle istasyon ekle",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Ara'da olmayan bir istasyonun doğrudan yayın linki sende mi? Buraya yapıştır ve favorilerine ekle.",
+    "Име на станцията (по желание)": "İstasyon adı (isteğe bağlı)",
+    "напр. Моето радио": "örn. Benim radyom",
+    "Добави и пусни": "Ekle ve çal",
+    "Добави": "Ekle",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Yayın linki, radyonun web sitesinin adresi değil, sesin kendisine giden bağlantıdır. Sende yok mu? Drive Radio uygulamasında radyonun sitesini açarsın, uygulama yayını kendisi bulur. Premium ile uygulamada eklenen istasyon burada da görünür.",
+    "За приложението": "Uygulama hakkında",
+    "Политика за поверителност": "Gizlilik politikası",
+    "Общи условия": "Kullanım koşulları",
+    "Drive Radio за Android": "Android için Drive Radio",
+    "Навигация": "Navigasyon",
+    "Музика": "Müzik",
+    "Обаждане": "Arama",
+    "Настройки на бързите бутони": "Hızlı düğme ayarları",
+    "Настройки": "Ayarlar",
+    "Бързи бутони": "Hızlı düğmeler",
+    "Обаждане: име на прекия път в Shortcuts": "Arama: Kestirmeler'deki kestirmenin adı",
+    "напр. Обади се": "örn. Evi ara",
+    "Празно = бутонът още не е настроен.": "Boş = düğme henüz ayarlanmadı.",
+    "Готово": "Tamam",
+    "Затвори": "Kapat",
+    "Един списък навсякъде": "Her yerde tek liste",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "Dinlemek burada da uygulamada da ücretsizdir. Premium ek kolaylıklar sunar; bunlardan biri telefon ile tarayıcı arasında ortak favori listesidir.",
+    "Любимите от телефона се появяват тук и обратно": "Telefonundaki favoriler burada görünür, buradakiler de orada",
+    "История на изсвирените песни": "Çalınan şarkıların geçmişi",
+    "Резервно копие на списъка в профила ти": "Listenin hesabında yedeği",
+    "Отвори в Google Play": "Google Play'de aç",
+    "По-късно": "Sonra",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Premium, Android uygulamasından satın alınır. Burada aynı hesapla giriş yap, listen ortak olur.",
+    "Излизане от профила?": "Hesaptan çıkılsın mı?",
+    "Смени профила": "Hesap değiştir",
+    "Отказ": "İptal",
+    "Влязъл си като {email}.": "{email} olarak giriş yaptın.",
+    "Историята е Premium функция": "Geçmiş bir Premium özelliğidir",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Tüm istasyonlarında son çalınan şarkıları gör – kapakları ve yayın saatleriyle, telefonunla bilgisayarın arasında senkronize.",
+    "Търси песен, изпълнител или станция...": "Şarkı, sanatçı veya istasyon ara...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Henüz geçmiş yok. Bir radyo aç ve sonra tekrar bak.",
+    "Днес": "Bugün",
+    "Вчера": "Dün",
+    "Търси държава...": "Ülke ara...",
+    "Нищо не съвпада.": "Eşleşen bir şey yok.",
+    "Неуспешен вход: ": "Giriş başarısız: ",
+    "Регистрация": "Kayıt",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Zaten hesabın var mı? <a href=\"#\" id=\"authToggleLink\">Giriş yap</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Hesabın yok mu? <a href=\"#\" id=\"authToggleLink\">Kaydol</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Bu e-postayla zaten bir hesap var. Kaydolmak yerine giriş yapmayı dene.",
+    "Паролата трябва да е поне 6 символа.": "Şifre en az 6 karakter olmalı.",
+    "Невалиден имейл адрес.": "Geçersiz e-posta adresi.",
+    "Грешен имейл или парола.": "Yanlış e-posta veya şifre.",
+    "Нещо се обърка: ": "Bir şeyler ters gitti: ",
+    "Неуспешна смяна на профила: ": "Hesap değiştirilemedi: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "Favorilerdeki değişiklik kaydedilmedi. Bağlantını kontrol et ve tekrar dene.",
+    "Отвори": "Aç",
+    "Натисни бутон на дистанционното…": "Kumandada bir düğmeye bas…",
+    "Натисни ▶ за пускане": "Çalmak için ▶ düğmesine bas",
+    "На пауза": "Duraklatıldı",
+    "Свързване…": "Bağlanıyor…",
+    "Търся защитена версия на станцията…": "İstasyonun güvenli sürümü aranıyor…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "Bu istasyonun adresi eski (http) ve tarayıcı onu çalmıyor. Drive Radio uygulamasında çalışır.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "İstasyon yanıt vermiyor. Daha sonra tekrar dene veya başka bir istasyon seç.",
+    "Пускаме защитената версия на станцията.": "İstasyonun güvenli sürümü çalıyor.",
+    "🔗 Твой адрес": "🔗 Kendi linkin",
+    "Твой адрес": "Kendi linkin",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Henüz favori istasyonun yok. \"Ara\"da bir istasyon bul ve ☆ simgesine dokun.",
+    "Плъзни за пренареждане": "Sıralamak için sürükle",
+    "Поп": "Pop",
+    "Рок": "Rock",
+    "Поп-фолк": "Pop-folk",
+    "Фолк": "Halk müziği",
+    "Новини": "Haberler",
+    "Денс": "Dans",
+    "Ретро": "Retro",
+    "Джаз": "Caz",
+    "Класика": "Klasik",
+    "Хип-хоп": "Hip-hop",
+    "Релакс": "Rahatlatıcı",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "İstasyonu bulamıyor musun? Drive Radio uygulamasından ekle: radyonun sitesini açarsın, uygulama yayını kendisi bulur. Premium ile istasyon burada da görünür.",
+    "станция": "istasyon",
+    "станции": "istasyon",
+    " (има още за зареждане)": " (yüklenecek daha fazlası var)",
+    "Зареждане…": "Yükleniyor…",
+    "Няма станция с това име.": "Bu adda istasyon yok.",
+    "Няма станции в този жанр тук.": "Burada bu türde istasyon yok.",
+    "Не успяхме да заредим станции. Опитай отново.": "İstasyonlar yüklenemedi. Tekrar dene.",
+    "Скрий": "Gizle",
+    "Още станции": "Daha fazla istasyon",
+    "Зареди още": "Daha fazla yükle",
+    "Не успяхме да заредим списъка. Опитай отново.": "Liste yüklenemedi. Tekrar dene.",
+    "Търси станция по име...": "İstasyonu adıyla ara...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Bu link çalmıyor. Muhtemelen yayın linki değil, radyonun web sitesinin adresi. İstasyonu Ara'da bul ya da Drive Radio uygulamasından ekle – uygulama yayını siteden kendisi bulur.",
+    "Постави stream линка на радиото.": "Radyonun yayın linkini yapıştır.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Bu bir link gibi görünmüyor. https:// veya http:// ile başlamalı",
+    "Проверявам линка…": "Link kontrol ediliyor…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Favorilere eklendi. Link http olduğu için tarayıcı çalmayabilir; uygulamada çalışır.",
+    "„{name}“ е добавена в любими.": "\"{name}\" favorilere eklendi."
+   },
+   "ru": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Веб-плеер Drive Radio: найди радиостанцию по названию или стране, добавь её в избранное и слушай на компьютере или телефоне. С Premium избранное общее с приложением.",
+    "За Drive Radio ↗": "О Drive Radio ↗",
+    "Изход": "Выйти",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Найди радиостанцию по названию или стране, добавь её в избранное и слушай на компьютере или телефоне. Если у тебя есть приложение Drive Radio, войди с тем же профилем.",
+    "Вход с Google": "Войти через Google",
+    "или с имейл": "или через e-mail",
+    "Имейл": "E-mail",
+    "Парола (поне 6 символа)": "Пароль (не менее 6 символов)",
+    "Вход с имейл": "Войти через e-mail",
+    "Нямаш акаунт?": "Нет профиля?",
+    "Регистрирай се": "Зарегистрироваться",
+    "Какво е Drive Radio?": "Что такое Drive Radio?",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "Названия и логотипы радиостанций принадлежат их правообладателям. Drive Radio – независимое приложение и официально не связано с радиостанциями, если не указано иное. По вопросам содержания, прав или запросов на удаление:",
+    "История": "История",
+    "История на песните": "История песен",
+    "Добави в любими": "Добавить в избранное",
+    "Премахни от любими": "Убрать из избранного",
+    "Спряно": "Остановлено",
+    "🎵 На живо": "🎵 В эфире",
+    "Предишна": "Предыдущая",
+    "Предишна станция": "Предыдущая станция",
+    "Следваща": "Следующая",
+    "Следваща станция": "Следующая станция",
+    "Избери станция от списъка,": "Выбери станцию из списка,",
+    "за да чуеш нещо.": "чтобы что-то услышать.",
+    "⭐ Любими": "⭐ Избранное",
+    "🔍 Търсене": "🔍 Поиск",
+    "Търси станция...": "Искать станцию...",
+    "Държави": "Страны",
+    "Любимите ти се пазят в този браузър.": "Твоё избранное хранится в этом браузере.",
+    "С Premium": "С Premium",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "список общий с приложением Drive Radio на твоём телефоне: добавляешь станцию там – и она появляется здесь.",
+    "Как?": "Как?",
+    "Добави станция по stream линк": "Добавить станцию по ссылке на поток",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Есть прямая ссылка на поток станции, которой нет в Поиске? Вставь её сюда и добавь в избранное.",
+    "Име на станцията (по желание)": "Название станции (необязательно)",
+    "напр. Моето радио": "напр. Моё радио",
+    "Добави и пусни": "Добавить и включить",
+    "Добави": "Добавить",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Ссылка на поток ведёт к самому звуку, а не к сайту радио. Нет её? В приложении Drive Radio открываешь сайт радио, и приложение само находит поток. С Premium станция, добавленная в приложении, появляется и здесь.",
+    "За приложението": "О приложении",
+    "Политика за поверителност": "Политика конфиденциальности",
+    "Общи условия": "Условия использования",
+    "Drive Radio за Android": "Drive Radio для Android",
+    "Навигация": "Навигация",
+    "Музика": "Музыка",
+    "Обаждане": "Звонок",
+    "Настройки на бързите бутони": "Настройки быстрых кнопок",
+    "Настройки": "Настройки",
+    "Бързи бутони": "Быстрые кнопки",
+    "Обаждане: име на прекия път в Shortcuts": "Звонок: название команды в «Командах»",
+    "напр. Обади се": "напр. Позвонить домой",
+    "Празно = бутонът още не е настроен.": "Пусто = кнопка ещё не настроена.",
+    "Готово": "Готово",
+    "Затвори": "Закрыть",
+    "Един списък навсякъде": "Один список везде",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "Слушать бесплатно – здесь и в приложении. Premium добавляет удобства, среди них общий список избранного между телефоном и браузером.",
+    "Любимите от телефона се появяват тук и обратно": "Избранное с телефона появляется здесь, и наоборот",
+    "История на изсвирените песни": "История сыгранных песен",
+    "Резервно копие на списъка в профила ти": "Резервная копия списка в твоём профиле",
+    "Отвори в Google Play": "Открыть в Google Play",
+    "По-късно": "Позже",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Premium покупается в приложении для Android. Войди здесь с тем же профилем, и список станет общим.",
+    "Излизане от профила?": "Выйти из профиля?",
+    "Смени профила": "Сменить профиль",
+    "Отказ": "Отмена",
+    "Влязъл си като {email}.": "Ты вошёл как {email}.",
+    "Историята е Premium функция": "История – функция Premium",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Смотри последние сыгранные песни со всех станций – с обложками и временем эфира, синхронизировано между телефоном и компьютером.",
+    "Търси песен, изпълнител или станция...": "Искать песню, исполнителя или станцию...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Истории пока нет – включи радио и вернись позже.",
+    "Днес": "Сегодня",
+    "Вчера": "Вчера",
+    "Търси държава...": "Искать страну...",
+    "Нищо не съвпада.": "Ничего не найдено.",
+    "Неуспешен вход: ": "Не удалось войти: ",
+    "Регистрация": "Регистрация",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Уже есть профиль? <a href=\"#\" id=\"authToggleLink\">Войди</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Нет профиля? <a href=\"#\" id=\"authToggleLink\">Зарегистрируйся</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Профиль с этим e-mail уже существует – попробуй войти вместо регистрации.",
+    "Паролата трябва да е поне 6 символа.": "Пароль должен содержать не менее 6 символов.",
+    "Невалиден имейл адрес.": "Недействительный адрес e-mail.",
+    "Грешен имейл или парола.": "Неверный e-mail или пароль.",
+    "Нещо се обърка: ": "Что-то пошло не так: ",
+    "Неуспешна смяна на профила: ": "Не удалось сменить профиль: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "Изменение в избранном не сохранилось. Проверь соединение и попробуй ещё раз.",
+    "Отвори": "Открыть",
+    "Натисни бутон на дистанционното…": "Нажми кнопку на пульте…",
+    "Натисни ▶ за пускане": "Нажми ▶, чтобы включить",
+    "На пауза": "На паузе",
+    "Свързване…": "Подключение…",
+    "Търся защитена версия на станцията…": "Ищу защищённую версию станции…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "У этой станции старый адрес (http), и браузер её не воспроизводит. В приложении Drive Radio она работает.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "Станция не отвечает. Попробуй позже или выбери другую.",
+    "Пускаме защитената версия на станцията.": "Играет защищённая версия станции.",
+    "🔗 Твой адрес": "🔗 Твоя ссылка",
+    "Твой адрес": "Твоя ссылка",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Избранных станций пока нет. Найди станцию в «Поиске» и коснись ☆.",
+    "Плъзни за пренареждане": "Перетащи, чтобы изменить порядок",
+    "Поп": "Поп",
+    "Рок": "Рок",
+    "Поп-фолк": "Поп-фолк",
+    "Фолк": "Фолк",
+    "Новини": "Новости",
+    "Денс": "Дэнс",
+    "Ретро": "Ретро",
+    "Джаз": "Джаз",
+    "Класика": "Классика",
+    "Хип-хоп": "Хип-хоп",
+    "Релакс": "Релакс",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "Не находишь станцию? Добавь её из приложения Drive Radio: открываешь сайт радио, и приложение само находит поток. С Premium станция появляется и здесь.",
+    "станция": "станция",
+    "станции": "станций",
+    " (има още за зареждане)": " (есть ещё для загрузки)",
+    "Зареждане…": "Загрузка…",
+    "Няма станция с това име.": "Нет станции с таким названием.",
+    "Няма станции в този жанр тук.": "Здесь нет станций этого жанра.",
+    "Не успяхме да заредим станции. Опитай отново.": "Не удалось загрузить станции. Попробуй ещё раз.",
+    "Скрий": "Скрыть",
+    "Още станции": "Больше станций",
+    "Зареди още": "Загрузить ещё",
+    "Не успяхме да заредим списъка. Опитай отново.": "Не удалось загрузить список. Попробуй ещё раз.",
+    "Търси станция по име...": "Искать станцию по названию...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Эта ссылка не играет. Вероятно, это адрес сайта радио, а не ссылка на поток. Найди станцию в Поиске или добавь её из приложения Drive Radio – оно само находит поток на сайте.",
+    "Постави stream линка на радиото.": "Вставь ссылку на поток радио.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Это не похоже на ссылку. Она должна начинаться с https:// или http://",
+    "Проверявам линка…": "Проверяю ссылку…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Добавлено в избранное. Ссылка http, поэтому браузер может её не воспроизвести; в приложении работает.",
+    "„{name}“ е добавена в любими.": "«{name}» добавлена в избранное."
+   },
+   "uk": {
+    "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Веб-плеєр Drive Radio: знайди радіостанцію за назвою чи країною, додай її в улюблені й слухай на комп'ютері або телефоні. З Premium улюблені спільні із застосунком.",
+    "За Drive Radio ↗": "Про Drive Radio ↗",
+    "Изход": "Вийти",
+    "Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.": "Знайди радіостанцію за назвою чи країною, додай її в улюблені й слухай на комп'ютері або телефоні. Якщо маєш застосунок Drive Radio, увійди з тим самим профілем.",
+    "Вход с Google": "Увійти через Google",
+    "или с имейл": "або через e-mail",
+    "Имейл": "E-mail",
+    "Парола (поне 6 символа)": "Пароль (щонайменше 6 символів)",
+    "Вход с имейл": "Увійти через e-mail",
+    "Нямаш акаунт?": "Немає профілю?",
+    "Регистрирай се": "Зареєструватися",
+    "Какво е Drive Radio?": "Що таке Drive Radio?",
+    "Имената и логата на радиостанциите принадлежат на съответните им правоносители. Drive Radio е независимо приложение и не е официално свързано с радиостанциите, освен ако не е посочено друго. За въпроси относно съдържание, права или искания за премахване:": "Назви та логотипи радіостанцій належать відповідним правовласникам. Drive Radio – незалежний застосунок і не пов'язаний офіційно з радіостанціями, якщо не зазначено інше. З питань щодо вмісту, прав або запитів на видалення:",
+    "История": "Історія",
+    "История на песните": "Історія пісень",
+    "Добави в любими": "Додати в улюблені",
+    "Премахни от любими": "Прибрати з улюблених",
+    "Спряно": "Зупинено",
+    "🎵 На живо": "🎵 Наживо",
+    "Предишна": "Попередня",
+    "Предишна станция": "Попередня станція",
+    "Следваща": "Наступна",
+    "Следваща станция": "Наступна станція",
+    "Избери станция от списъка,": "Обери станцію зі списку,",
+    "за да чуеш нещо.": "щоб щось почути.",
+    "⭐ Любими": "⭐ Улюблені",
+    "🔍 Търсене": "🔍 Пошук",
+    "Търси станция...": "Шукати станцію...",
+    "Държави": "Країни",
+    "Любимите ти се пазят в този браузър.": "Твої улюблені зберігаються в цьому браузері.",
+    "С Premium": "З Premium",
+    "списъкът е общ с приложението Drive Radio на телефона ти: добавиш станция там и тя се появява и тук.": "список спільний із застосунком Drive Radio на твоєму телефоні: додаєш станцію там – і вона з'являється тут.",
+    "Как?": "Як?",
+    "Добави станция по stream линк": "Додати станцію за посиланням на потік",
+    "Имаш директния stream линк на радио, което го няма в Търсене? Постави го тук и го добави в любими.": "Маєш пряме посилання на потік станції, якої немає в Пошуку? Встав його сюди й додай в улюблені.",
+    "Име на станцията (по желание)": "Назва станції (необов'язково)",
+    "напр. Моето радио": "напр. Моє радіо",
+    "Добави и пусни": "Додати й увімкнути",
+    "Добави": "Додати",
+    "Stream линкът е връзката към самия звук, не адресът на сайта на радиото. Нямаш го? В приложението Drive Radio отваряш сайта на радиото и то само намира потока. С Premium станцията, добавена в приложението, се появява и тук.": "Посилання на потік веде до самого звуку, а не до сайту радіо. Не маєш його? У застосунку Drive Radio відкриваєш сайт радіо, і застосунок сам знаходить потік. З Premium станція, додана в застосунку, з'являється і тут.",
+    "За приложението": "Про застосунок",
+    "Политика за поверителност": "Політика конфіденційності",
+    "Общи условия": "Умови використання",
+    "Drive Radio за Android": "Drive Radio для Android",
+    "Навигация": "Навігація",
+    "Музика": "Музика",
+    "Обаждане": "Дзвінок",
+    "Настройки на бързите бутони": "Налаштування швидких кнопок",
+    "Настройки": "Налаштування",
+    "Бързи бутони": "Швидкі кнопки",
+    "Обаждане: име на прекия път в Shortcuts": "Дзвінок: назва команди у «Швидких командах»",
+    "напр. Обади се": "напр. Подзвонити додому",
+    "Празно = бутонът още не е настроен.": "Порожньо = кнопку ще не налаштовано.",
+    "Готово": "Готово",
+    "Затвори": "Закрити",
+    "Един списък навсякъде": "Один список усюди",
+    "Слушането е безплатно, тук и в приложението. Premium добавя удобства, сред тях общ списък с любими между телефона и браузъра.": "Слухати безкоштовно – тут і в застосунку. Premium додає зручності, серед них спільний список улюблених між телефоном і браузером.",
+    "Любимите от телефона се появяват тук и обратно": "Улюблені з телефона з'являються тут, і навпаки",
+    "История на изсвирените песни": "Історія зіграних пісень",
+    "Резервно копие на списъка в профила ти": "Резервна копія списку у твоєму профілі",
+    "Отвори в Google Play": "Відкрити в Google Play",
+    "По-късно": "Пізніше",
+    "Premium се купува в приложението за Android. Влез тук със същия профил и списъкът ще стане общ.": "Premium купується в застосунку для Android. Увійди тут із тим самим профілем, і список стане спільним.",
+    "Излизане от профила?": "Вийти з профілю?",
+    "Смени профила": "Змінити профіль",
+    "Отказ": "Скасувати",
+    "Влязъл си като {email}.": "Ти увійшов як {email}.",
+    "Историята е Premium функция": "Історія – функція Premium",
+    "Виж последно изсвирените песни от всички станции — с обложки и час на излъчване, синхронизирано между телефона и компютъра.": "Переглядай останні зіграні пісні з усіх станцій – з обкладинками й часом ефіру, синхронізовано між телефоном і комп'ютером.",
+    "Търси песен, изпълнител или станция...": "Шукати пісню, виконавця чи станцію...",
+    "Все още няма история — пусни радио и се върни по-късно.": "Історії ще немає – увімкни радіо й повернись пізніше.",
+    "Днес": "Сьогодні",
+    "Вчера": "Учора",
+    "Търси държава...": "Шукати країну...",
+    "Нищо не съвпада.": "Нічого не збігається.",
+    "Неуспешен вход: ": "Не вдалося увійти: ",
+    "Регистрация": "Реєстрація",
+    "Вече имаш акаунт? <a href=\"#\" id=\"authToggleLink\">Влез</a>": "Вже маєш профіль? <a href=\"#\" id=\"authToggleLink\">Увійди</a>",
+    "Нямаш акаунт? <a href=\"#\" id=\"authToggleLink\">Регистрирай се</a>": "Немає профілю? <a href=\"#\" id=\"authToggleLink\">Зареєструйся</a>",
+    "Вече има акаунт с този имейл - опитай да влезеш вместо да се регистрираш.": "Профіль із цим e-mail уже існує – спробуй увійти замість реєстрації.",
+    "Паролата трябва да е поне 6 символа.": "Пароль має містити щонайменше 6 символів.",
+    "Невалиден имейл адрес.": "Недійсна адреса e-mail.",
+    "Грешен имейл или парола.": "Неправильний e-mail або пароль.",
+    "Нещо се обърка: ": "Щось пішло не так: ",
+    "Неуспешна смяна на профила: ": "Не вдалося змінити профіль: ",
+    "Промяната в любимите не се запази. Провери връзката и опитай пак.": "Зміну в улюблених не збережено. Перевір з'єднання й спробуй ще раз.",
+    "Отвори": "Відкрити",
+    "Натисни бутон на дистанционното…": "Натисни кнопку на пульті…",
+    "Натисни ▶ за пускане": "Натисни ▶, щоб увімкнути",
+    "На пауза": "На паузі",
+    "Свързване…": "З'єднання…",
+    "Търся защитена версия на станцията…": "Шукаю захищену версію станції…",
+    "Тази станция е със стар адрес (http) и браузърът не я пуска. В приложението Drive Radio работи.": "Ця станція має стару адресу (http), і браузер її не відтворює. У застосунку Drive Radio вона працює.",
+    "Станцията не отговаря. Опитай пак по-късно или избери друга.": "Станція не відповідає. Спробуй пізніше або обери іншу.",
+    "Пускаме защитената версия на станцията.": "Грає захищена версія станції.",
+    "🔗 Твой адрес": "🔗 Твоє посилання",
+    "Твой адрес": "Твоє посилання",
+    "Още нямаш любими станции. Намери станция в „Търсене“ и докосни ☆.": "Ще немає улюблених станцій. Знайди станцію в «Пошуку» й торкнись ☆.",
+    "Плъзни за пренареждане": "Перетягни, щоб змінити порядок",
+    "Поп": "Поп",
+    "Рок": "Рок",
+    "Поп-фолк": "Поп-фолк",
+    "Фолк": "Фолк",
+    "Новини": "Новини",
+    "Денс": "Денс",
+    "Ретро": "Ретро",
+    "Джаз": "Джаз",
+    "Класика": "Класика",
+    "Хип-хоп": "Хіп-хоп",
+    "Релакс": "Релакс",
+    "Не намираш станцията? Добави я от приложението Drive Radio: отваряш сайта на радиото и то само намира потока. С Premium станцията се появява и тук.": "Не знаходиш станцію? Додай її із застосунку Drive Radio: відкриваєш сайт радіо, і застосунок сам знаходить потік. З Premium станція з'являється і тут.",
+    "станция": "станція",
+    "станции": "станцій",
+    " (има още за зареждане)": " (є ще для завантаження)",
+    "Зареждане…": "Завантаження…",
+    "Няма станция с това име.": "Немає станції з такою назвою.",
+    "Няма станции в този жанр тук.": "Тут немає станцій цього жанру.",
+    "Не успяхме да заредим станции. Опитай отново.": "Не вдалося завантажити станції. Спробуй ще раз.",
+    "Скрий": "Сховати",
+    "Още станции": "Більше станцій",
+    "Зареди още": "Завантажити ще",
+    "Не успяхме да заредим списъка. Опитай отново.": "Не вдалося завантажити список. Спробуй ще раз.",
+    "Търси станция по име...": "Шукати станцію за назвою...",
+    "Този линк не свири. Вероятно е адресът на сайта на радиото, а не stream линкът. Намери станцията в Търсене или я добави от приложението Drive Radio – то намира потока от сайта само.": "Це посилання не грає. Мабуть, це адреса сайту радіо, а не посилання на потік. Знайди станцію в Пошуку або додай її із застосунку Drive Radio – він сам знаходить потік на сайті.",
+    "Постави stream линка на радиото.": "Встав посилання на потік радіо.",
+    "Това не прилича на линк. Трябва да започва с https:// или http://": "Це не схоже на посилання. Воно має починатися з https:// або http://",
+    "Проверявам линка…": "Перевіряю посилання…",
+    "Добавена в любими. Линкът е http, затова браузърът може да не я пусне; в приложението работи.": "Додано в улюблені. Посилання http, тому браузер може її не відтворити; у застосунку працює.",
+    "„{name}“ е добавена в любими.": "«{name}» додано в улюблені."
+   }
+  };
 
+  var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
+  // The translation of a Bulgarian text, or null when it stays as it is.
+  function lookup(text) {
+    if (lang === 'bg') return null;
+    if (lang !== 'en' && has(MORE[lang], text)) return MORE[lang][text];
+    return has(EN, text) ? EN[text] : null;
+  }
   function tr(text, vars) {
-    var out = (lang === 'en' && Object.prototype.hasOwnProperty.call(EN, text)) ? EN[text] : text;
+    var found = lookup(text);
+    var out = found === null ? text : found;
     if (vars) Object.keys(vars).forEach(function (k) { out = out.split('{' + k + '}').join(vars[k]); });
     return out;
   }
   window.drLang = lang;
   window.drTr = tr;
 
-  // Language switch in the header: remembered, then the page reloads in it.
+  // Language menu in the header: shows the current flag + code; a choice is
+  // remembered, then the page reloads in it.
+  var langFlag = document.getElementById('langFlag');
+  var langCode = document.getElementById('langCode');
+  if (langFlag) langFlag.src = 'flag-' + FLAG[lang] + '.svg';
+  if (langCode) langCode.textContent = lang.toUpperCase();
   document.querySelectorAll('.lang-switch [data-lang]').forEach(function (b) {
-    b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    b.setAttribute('aria-current', String(b.getAttribute('data-lang') === lang));
     b.addEventListener('click', function () {
       var l = b.getAttribute('data-lang');
-      if (l === lang) return;
+      var menu = document.querySelector('.lang-switch');
+      if (l === lang) { if (menu) menu.open = false; return; }
       try { localStorage.setItem(KEY, l); } catch (e) {}
       location.reload();
     });
   });
+  var langMenu = document.querySelector('.lang-switch');
+  if (langMenu) {
+    document.addEventListener('click', function (e) { if (!langMenu.contains(e.target)) langMenu.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') langMenu.open = false; });
+  }
 
-  if (lang !== 'en') return;
+  if (lang === 'bg') return;
   // Everything already in the page: text, then the attributes people see.
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   var nodes = [];
@@ -1656,21 +2630,23 @@
   nodes.forEach(function (n) {
     if (n.parentNode && n.parentNode.nodeName === 'SCRIPT') return;
     var t = n.nodeValue.trim();
-    if (!t || !Object.prototype.hasOwnProperty.call(EN, t)) return;
+    var found = t ? lookup(t) : null;
+    if (found === null) return;
     var lead = n.nodeValue.match(/^\s*/)[0];
     var trail = n.nodeValue.match(/\s*$/)[0];
-    n.nodeValue = lead + EN[t] + trail;
+    n.nodeValue = lead + found + trail;
   });
   ['placeholder', 'title', 'aria-label', 'alt'].forEach(function (attr) {
     document.querySelectorAll('[' + attr + ']').forEach(function (el) {
-      var v = el.getAttribute(attr);
-      if (Object.prototype.hasOwnProperty.call(EN, v)) el.setAttribute(attr, EN[v]);
+      var found = lookup(el.getAttribute(attr));
+      if (found !== null) el.setAttribute(attr, found);
     });
   });
   var desc = document.querySelector('meta[name="description"]');
-  if (desc && Object.prototype.hasOwnProperty.call(EN, desc.content)) desc.content = EN[desc.content];
-  // Links to the English pages of the site and of the legal texts.
-  document.querySelectorAll('a[href="https://driveradio.app/"]').forEach(function (a) { a.href = 'https://driveradio.app/en/'; });
+  var descFound = desc ? lookup(desc.content) : null;
+  if (descFound !== null) desc.content = descFound;
+  // Links to the site page in this language; the legal texts exist in BG + EN.
+  document.querySelectorAll('a[href="https://driveradio.app/"]').forEach(function (a) { a.href = 'https://driveradio.app/' + lang + '/'; });
   document.querySelectorAll('a[href="privacy-policy.html"], a[href="terms.html"]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href') + '#en'); });
 })();
 </script>
