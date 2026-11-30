@@ -4194,10 +4194,21 @@ function detectedCountry() {
   } catch { return null; }
 }
 
+// The player's language points to its country (2026-11-30): Search opens on
+// Turkish stations in Turkish, on Bulgarian ones in Bulgarian even for a
+// Bulgarian living abroad. English is everyone's language, so it keeps the
+// country the clock says the visitor is in.
+const LANG_COUNTRY = { bg: 'BG', el: 'GR', it: 'IT', ro: 'RO', sr: 'RS', tr: 'TR', ru: 'RU', uk: 'UA' };
+function homeCountry() {
+  return LANG_COUNTRY[window.drLang] || detectedCountry();
+}
+
+// Quick list: the language's country first, then the one the clock says the
+// visitor is in (one tap away when the two differ), then the usual ones.
 function quickCountries() {
-  const detected = detectedCountry();
-  if (!detected) return BASE_QUICK_COUNTRIES;
-  return [detected, ...BASE_QUICK_COUNTRIES.filter(c => c !== detected)];
+  const first = [homeCountry(), detectedCountry()].filter(Boolean);
+  const unique = first.filter((c, i) => first.indexOf(c) === i);
+  return [...unique, ...BASE_QUICK_COUNTRIES.filter(c => !unique.includes(c))];
 }
 
 // What the list tidy-up needs about a catalog entry, kept OUT of the station
@@ -4737,9 +4748,9 @@ document.querySelectorAll('.tab').forEach(tabEl => {
       els.searchBox.placeholder = tr('Търси станция по име...');
       els.searchBox.value = worldSearchQuery;
       if (worldRaw.length === 0 && !worldLoading) {
-        // Opens on the visitor's own country (browser language), else the
-        // global most-listened list - same idea as the app's search tab.
-        const home = detectedCountry();
+        // Opens on the country of the player's language (English: the
+        // visitor's own country), else the global most-listened list.
+        const home = homeCountry();
         if (home) selectCountry(home, null, true);
         else loadWorld(() => rbFetch('/stations/search', { order: 'clickcount', reverse: 'true', limit: 20 }));
       }
