@@ -4276,6 +4276,8 @@ function rbStationFromJson(j) {
     logo: !!(j.favicon && j.favicon.trim()),
     https: /^https:/i.test(streamUrl),
     url: streamUrl,
+    // The catalog's own check found a bad certificate: it won't play.
+    sslError: Number(j.ssl_error) === 1,
   });
   return {
     // Same id as the app (radio_browser_service.dart: rb_<uuid>), so a
@@ -4392,12 +4394,15 @@ function curateStations(list) {
   groups.forEach(members => {
     const m = (s) => rbMeta.get(s.id) || { clicks: 0, logo: false, https: false };
     // An entry the visitor already starred stays the one shown, so the star
-    // and the playing highlight keep matching; otherwise: logo, https, clicks.
+    // and the playing highlight keep matching; otherwise: one that plays (no
+    // certificate error - same as the app, 2026-12-07), logo, https, clicks.
     const starred = members.find(s => isFavorite(s));
+    const plays = (s) => (m(s).sslError ? 0 : 1);
     const best = starred || [...members].sort((a, b) =>
-      (m(b).logo - m(a).logo) || (m(b).https - m(a).https) || (m(b).clicks - m(a).clicks))[0];
+      (plays(b) - plays(a)) || (m(b).logo - m(a).logo) || (m(b).https - m(a).https) || (m(b).clicks - m(a).clicks))[0];
     const clicks = members.reduce((sum, s) => sum + m(s).clicks, 0);
-    const hasLogo = members.some(s => m(s).logo) && m(best).logo;
+    // A radio whose best entry still doesn't play goes under "Още станции".
+    const hasLogo = members.some(s => m(s).logo) && m(best).logo && !m(best).sslError;
     (hasLogo ? withLogo : others).push({ station: best, clicks });
   });
   const byClicks = (a, b) => b.clicks - a.clicks;
