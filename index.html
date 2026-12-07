@@ -2935,6 +2935,7 @@ onAuthStateChanged(auth, async (user) => {
       await mergeLocalFavoritesIntoCloud(uid).catch(e => console.error('FAVORITES MERGE ERROR', e));
       if (!currentUser || currentUser.uid !== uid || !isPremium) return;
       startFavoritesSync(uid);
+      presetLastStationFromPhone(uid);
     } else {
       // Premium ended: keep the list the listener last saw, in this browser.
       stopFavoritesSync();
@@ -3017,7 +3018,9 @@ async function mergeLocalFavoritesIntoCloud(uid) {
 // kept on write-back by pushFavorites().
 function resolveFavoriteEntry(entry) {
   if (!entry || !entry.id || !entry.url || !entry.name) return null;
-  if (entry.source !== 'radioBrowser' && entry.source !== 'custom') return null;
+  // 'curated' only ever arrives with a full snapshot from the phone's last
+  // station (the app's favorites send curated entries as a bare id, no url).
+  if (entry.source !== 'radioBrowser' && entry.source !== 'custom' && entry.source !== 'curated') return null;
   return {
     id: entry.id,
     name: entry.name,
@@ -3506,16 +3509,51 @@ document.addEventListener('visibilitychange', () => {
 // reopening the page shows it ready for one tap on Play. Browsers never
 // allow autoplay, so ready-to-tap is the best possible.
 const LAST_STATION_LOCAL_KEY = 'driveradio_last_station_v2';
+// True while the current station was only pre-selected on load (not played
+// here yet), so a newer one from the phone may still replace it.
+let currentStationIsPreset = false;
 
 function rememberLastStationLocally(station) {
-  try { localStorage.setItem(LAST_STATION_LOCAL_KEY, JSON.stringify(favoriteEntry(station))); } catch (_) {}
+  try {
+    localStorage.setItem(LAST_STATION_LOCAL_KEY,
+      JSON.stringify({ ...favoriteEntry(station), savedAt: Date.now() }));
+  } catch (_) {}
+}
+
+function readLastStationLocal() {
+  try { return JSON.parse(localStorage.getItem(LAST_STATION_LOCAL_KEY) || 'null'); } catch (_) { return null; }
 }
 
 function presetLastStationFromLocal() {
   if (currentStation) return;
-  let station = null;
-  try { station = resolveFavoriteEntry(JSON.parse(localStorage.getItem(LAST_STATION_LOCAL_KEY) || 'null')); } catch (_) {}
+  const station = resolveFavoriteEntry(readLastStationLocal());
   if (station) presetStation(station);
+}
+
+// The phone's last station (Premium, 2026-12-07). One way: the app writes
+// users/{uid}/sync/lastStation_url (last_station_sync_service.dart) and never
+// reads it, so nothing played here changes what starts in the car. Whichever
+// is newer wins - the phone's station or the one this browser played last -
+// and only while nothing has been played on this page yet.
+async function presetLastStationFromPhone(uid) {
+  let snap;
+  try {
+    snap = await getDoc(doc(db, 'users', uid, 'sync', 'lastStation_url'));
+  } catch (e) {
+    console.error('LAST STATION READ ERROR', e);
+    return;
+  }
+  if (!currentUser || currentUser.uid !== uid || !isPremium) return;
+  if (currentStation && !currentStationIsPreset) return;
+  if (!els.player.paused) return;
+  const data = snap.data();
+  const station = resolveFavoriteEntry(data);
+  const phoneAt = data?.updatedAt?.toMillis?.() || 0;
+  if (!station || !phoneAt) return;
+  const localAt = Number(readLastStationLocal()?.savedAt) || 0;
+  if (phoneAt <= localAt) return;
+  if (currentStation && currentStation.id === station.id) return;
+  presetStation(station);
 }
 
 // Tells Radio Browser that one of its stations was played (2026-11-20, same
@@ -3553,6 +3591,7 @@ function playStation(station) {
   keepScreenOn();
   cancelListeningSession();
   currentStation = station;
+  currentStationIsPreset = false;
   els.player.src = station.url;
   els.player.play().catch(() => {});
   updateNowPlaying();
@@ -3566,6 +3605,7 @@ function playStation(station) {
 // instant someone signs in would be surprising regardless.
 function presetStation(station) {
   currentStation = station;
+  currentStationIsPreset = true;
   els.player.src = station.url;
   updateNowPlaying();
   // Only selected, not playing - "Свързване…" here read as stuck.
