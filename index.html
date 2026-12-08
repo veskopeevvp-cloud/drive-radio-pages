@@ -914,6 +914,8 @@
   .country-row .flag { font-size: 1.3em; flex-shrink: 0; }
   .country-row .name { flex: 1; font-size: 0.92em; }
   .country-row .count { color: var(--text-dim); font-size: 0.82em; }
+  .country-row.active .name { color: var(--orange); font-weight: 600; }
+  .country-row.active .count::after { content: ' ✓'; color: var(--orange); }
 
   .tabs {
     display: flex;
@@ -4742,9 +4744,11 @@ function renderCountriesList() {
   els.countriesList.innerHTML = '';
   els.countriesEmptyState.style.display = filtered.length === 0 ? 'block' : 'none';
 
+  let activeRow = null;
   filtered.forEach(country => {
     const row = document.createElement('div');
-    row.className = 'country-row';
+    row.className = 'country-row' + (country.code === activeCountry ? ' active' : '');
+    if (country.code === activeCountry) activeRow = row;
     row.innerHTML = `
       <span class="flag">${flagFor(country.code)}</span>
       <span class="name">${country.name}</span>
@@ -4756,6 +4760,20 @@ function renderCountriesList() {
     });
     els.countriesList.appendChild(row);
   });
+  // Open at the chosen country (one row above it shows there are more),
+  // not at the top - but only for the full list, never while typing.
+  if (activeRow && !query) {
+    requestAnimationFrame(() => {
+      activeRow.scrollIntoView({ block: 'start' });
+      // The search box stays on top of the list: put the row just below it,
+      // with the previous row still visible.
+      const scroller = els.countriesPanel.querySelector('.countries-panel-body');
+      if (!scroller) return;
+      const below = els.countriesSearchBox.getBoundingClientRect().bottom;
+      const gap = activeRow.getBoundingClientRect().top - below;
+      scroller.scrollTop += gap - activeRow.offsetHeight - 8;
+    });
+  }
 }
 
 async function openCountriesPanel() {
