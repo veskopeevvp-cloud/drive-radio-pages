@@ -1364,7 +1364,7 @@
           <div class="tab" data-tab="address">🔗 Stream URL</div>
         </div>
 
-        <input type="text" id="searchBox" placeholder="Търси станция..." style="display:none;">
+        <input type="text" id="searchBox" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Търси станция..." style="display:none;">
 
         <div id="worldChips" style="display:none;">
           <div class="filter-chip countries-chip" id="countriesChipBtn" style="display:inline-flex; margin-bottom: 10px;"><svg class="world-icon" viewBox="0 0 24 24"><path d="M12,2C6.5,2 2,6.5 2,12s4.5,10 10,10 10,-4.5 10,-10S17.5,2 12,2zM11,19.93c-3.95,-0.49 -7,-3.85 -7,-7.93 0,-0.62 0.08,-1.21 0.21,-1.79L9,15v1c0,1.1 0.9,2 2,2v1.93zM17.9,17.39c-0.26,-0.81 -1,-1.39 -1.9,-1.39h-1v-3c0,-0.55 -0.45,-1 -1,-1H8v-2h2c0.55,0 1,-0.45 1,-1V7h2c1.1,0 2,-0.9 2,-2v-0.41c2.93,1.19 5,4.06 5,7.41 0,2.08 -0.8,3.97 -2.1,5.39z"/></svg> Държави</div>
@@ -4453,6 +4453,40 @@ async function fetchGenreStations(group, countryCode) {
   return merged;
 }
 
+// Typed search: the same as the app's searchNameOrGenre() (v12, 2026-12-25).
+// Looks in the names AND the genres, and the order of the words does not
+// matter: "house deep" = "deep house".
+const searchWords = (q) => [...new Set(q.toLowerCase().split(/[\s,]+/).filter(Boolean))];
+const WORDS_IN_MOST_NAMES = new Set(['radio', 'радио', 'fm', 'the', 'online', 'онлайн']);
+// A "name" longer than this is a list of genres, not a name.
+const nameHas = (s, words) => s.name.length <= 60 && words.every(w => s.name.toLowerCase().includes(w));
+
+async function searchNameOrGenre(query, countryCode) {
+  const words = searchWords(query);
+  if (!words.length) return [];
+  const limit = countryCode ? 100 : 150;
+  const by = (field, value, max) => {
+    const params = { [field]: value, order: 'clickcount', reverse: 'true', limit: max };
+    if (countryCode) params.countrycode = countryCode;
+    return rbFetch('/stations/search', params);
+  };
+  const phrase = words.join(' ');
+  // One or two letters are part of nearly every genre.
+  if (phrase.length < 3) return by('name', phrase, limit);
+  // The directory looks for one piece of a name only: ask for the word that
+  // says the most, check the others here. tagList = every word is in the tags.
+  const own = words.filter(w => !WORDS_IN_MOST_NAMES.has(w));
+  const telling = (own.length ? own : words).reduce((a, b) => (b.length > a.length ? b : a));
+  const several = words.length > 1;
+  const answers = await Promise.all([
+    by('name', phrase, limit),
+    several ? by('name', telling, 200).then(l => l.filter(s => nameHas(s, words))).catch(() => []) : [],
+    (several ? by('tagList', words.join(','), limit) : by('tag', phrase, limit)).catch(() => []),
+  ]);
+  const seen = new Set();
+  return answers.flat().filter(s => !seen.has(s.id) && seen.add(s.id));
+}
+
 let worldRaw = [];        // everything the catalog returned for the current view
 let worldResults = [];    // tidied: one row per radio, with a logo
 let worldMore = [];       // tidied: the rest, folded under "Още станции"
@@ -4500,6 +4534,15 @@ function recurateWorld() {
   const tidy = curateStations(worldRaw);
   worldResults = tidy.main;
   worldMore = tidy.more;
+  const words = searchWords(worldSearchQuery);
+  if (words.length) {
+    // A radio with the typed name, even without a logo, before the ones that
+    // only have the word in their genre.
+    worldResults = [...tidy.main.filter(s => nameHas(s, words)),
+      ...tidy.more.filter(s => nameHas(s, words)),
+      ...tidy.main.filter(s => !nameHas(s, words))];
+    worldMore = tidy.more.filter(s => !nameHas(s, words));
+  }
 }
 
 let worldLoadToken = 0;
@@ -4594,10 +4637,7 @@ function applyWorldSelection() {
     worldPageFetch = null; // a name search isn't paged
     // A country picked automatically does not narrow a name search -
     // someone typing "BBC" from Bulgaria still has to find it.
-    const params = (activeCountry && !countryAuto)
-      ? { name: q, countrycode: activeCountry, order: 'clickcount', reverse: 'true', limit: WORLD_PAGE_SIZE }
-      : { name: q, order: 'clickcount', reverse: 'true', limit: 40 };
-    loadWorld(() => rbFetch('/stations/search', params));
+    loadWorld(() => searchNameOrGenre(q, countryAuto ? null : activeCountry));
     return;
   }
   const genre = genreByKey(activeGenre);
