@@ -1224,6 +1224,33 @@
     .app-content.list-hidden .hero-transport-btn { width: min(46px, 12vh); height: min(46px, 12vh); }
     .app-content.list-hidden .music-btn { margin-top: 1.5vh; }
   }
+  /* The song's cover goes big while the list is hidden, like the app's cover
+     screen (Vesko 2026-12-30). Station logos keep their size: many are tiny.
+     .has-cover is set in JS once a song cover has really loaded. */
+  .app-content.list-hidden.has-cover .hero-art img { object-fit: cover; }
+  @media (max-width: 860px) and (min-height: 501px) {
+    .app-content.list-hidden.has-cover .hero-art { width: min(86vw, 52vh); height: min(86vw, 52vh); border-radius: 22px; }
+  }
+  @media (min-width: 861px) and (min-height: 501px), (max-height: 500px) and (orientation: landscape) {
+    .app-content.list-hidden.has-cover { --art: min(46vw, calc(100vh - 178px), 560px); }
+    /* A big screen or TV: let the page use the width, so the cover can grow. */
+    @supports selector(main:has(a)) {
+      main:has(.app-content.list-hidden.has-cover) { max-width: 1700px; }
+      .app-content.list-hidden.has-cover { --art: min(46vw, calc(100vh - 178px), 900px); }
+    }
+    .app-content.list-hidden.has-cover .player-column { width: 100%; }
+    .app-content.list-hidden.has-cover #hero:not([style*="none"]) {
+      position: relative; box-sizing: border-box; width: min(100%, 1500px); margin: 0 auto;
+      min-height: var(--art); padding: 0 calc(var(--art) + 4vw) 0 0; justify-content: center;
+    }
+    .app-content.list-hidden.has-cover .hero-art {
+      position: absolute; right: 0; top: 0; width: var(--art); height: var(--art); margin: 0; border-radius: 22px;
+    }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    .app-content.list-hidden.has-cover { --art: min(44vw, calc(100vh - 84px)); }
+    .app-content.list-hidden.has-cover .hero-art { border-radius: 16px; }
+  }
 
   /* Quick buttons (navigation / music / call), like the car-mode rail in the
      app. Only in a landscape phone, where the app shows them too. */
@@ -5430,7 +5457,11 @@ let lastRecordedHistoryKey = null;
 // there's no real song art (not playing, no metadata this poll, lookup
 // found nothing) or a free/lookup failure, so the frame is never left
 // pointing at a stale song's cover from a previous station.
+// The song cover now in the big player; '' while it shows a station logo.
+let heroCoverUrl = '';
 function resetHeroArtToStationLogo() {
+  heroCoverUrl = '';
+  document.querySelector('.app-content').classList.remove('has-cover');
   if (!currentStation) return;
   const logo = logoSrcFor(currentStation);
   if (logo) {
@@ -5460,6 +5491,7 @@ async function fetchAndShowNowPlayingSong() {
     currentSong = data.song || '';
     updateMusicButton();
     if (data.artUrl) {
+      heroCoverUrl = data.artUrl;
       els.heroLogo.src = data.artUrl;
       els.heroLogo.style.display = '';
       els.heroLogoFallback.style.display = 'none';
@@ -5543,6 +5575,8 @@ function updateNowPlaying() {
     els.heroOrigin.style.display = 'none';
   }
 
+  heroCoverUrl = '';
+  document.querySelector('.app-content').classList.remove('has-cover');
   const logo = logoSrcFor(currentStation);
   if (logo) {
     els.heroLogo.src = logo;
@@ -6701,8 +6735,13 @@ els.addressForm.addEventListener('submit', async (e) => {
   const img = document.getElementById('heroLogo');
   const fallback = document.getElementById('heroLogoFallback');
   if (!img || !fallback) return;
+  const content = document.querySelector('.app-content');
+  img.addEventListener('load', () => {
+    content.classList.toggle('has-cover', !!heroCoverUrl && img.getAttribute('src') === heroCoverUrl);
+  });
   img.addEventListener('error', () => {
     if (!img.getAttribute('src')) return;
+    content.classList.remove('has-cover');
     img.style.display = 'none';
     fallback.style.display = 'flex';
   });
