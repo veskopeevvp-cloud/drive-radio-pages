@@ -1104,7 +1104,7 @@
     .drclock-time { font-size: 16px; }
     #userEmail { display: none; }
     header .user img { width: 26px; height: 26px; }
-    #signOutBtn { padding: 6px 12px !important; }
+    #signOutBtn, #guestSignInBtn { padding: 6px 12px !important; }
     main { padding-top: 12px; padding-bottom: 12px; }
   }
   /* While playing with nobody touching the screen, the station list steps
@@ -1335,12 +1335,15 @@
     <img id="userPhoto" src="" alt="" style="display:none;">
     <span id="userEmail"></span>
     <button class="btn" id="signOutBtn" style="width:auto; padding:8px 14px;">Изход</button>
+    <button class="btn" id="guestSignInBtn" style="display:none; width:auto; padding:8px 14px;">Вход</button>
   </div>
 </header>
 
 <div id="loginScreen">
   <p>Намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. Ако имаш приложението Drive Radio, влез със същия профил.</p>
-  <button class="btn primary" id="googleSignInBtn">Вход с Google</button>
+  <button class="btn primary" id="guestBtn">Слушай без профил</button>
+  <div class="divider">или влез с профил</div>
+  <button class="btn" id="googleSignInBtn">Вход с Google</button>
   <div class="divider">или с имейл</div>
   <form id="emailForm">
     <input type="email" id="emailInput" placeholder="Имейл" required autocomplete="username">
@@ -1589,6 +1592,9 @@
   document.documentElement.lang = lang === 'sr' ? 'sr-Latn' : lang;
 
   var EN = {
+    "Слушай без профил": "Listen without an account",
+    "или влез с профил": "or sign in with your account",
+    "Вход": "Sign in",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "The Drive Radio web player: find a radio station by name or country, add it to your favorites and listen on your computer or phone. With Premium your favorites are shared with the app.",
     "За Drive Radio ↗": "About Drive Radio ↗",
     "Изход": "Sign out",
@@ -1722,6 +1728,9 @@
   // Other app languages (2026-11-30), keyed by the same Bulgarian text as EN.
   var MORE = {
    "de": {
+    "Слушай без профил": "Ohne Konto hören",
+    "или влез с профил": "oder mit deinem Konto anmelden",
+    "Вход": "Anmelden",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Der Drive Radio Webplayer: Finde Radiosender nach Name oder Land, füge sie zu deinen Favoriten hinzu und hör am Computer oder Handy. Mit Premium teilst du die Favoriten mit der App.",
     "За Drive Radio ↗": "Über Drive Radio ↗",
     "Изход": "Abmelden",
@@ -1853,6 +1862,9 @@
     "„{name}“ е добавена в любими.": "„{name}“ wurde zu den Favoriten hinzugefügt."
    },
    "fr": {
+    "Слушай без профил": "Écouter sans compte",
+    "или влез с профил": "ou se connecter avec ton compte",
+    "Вход": "Connexion",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Le lecteur web Drive Radio : trouve une station de radio par nom ou par pays, ajoute-la aux favoris et écoute sur ordinateur ou téléphone. Avec Premium, les favoris sont partagés avec l'appli.",
     "За Drive Radio ↗": "À propos de Drive Radio ↗",
     "Изход": "Se déconnecter",
@@ -1984,6 +1996,9 @@
     "„{name}“ е добавена в любими.": "« {name} » a été ajoutée aux favoris."
    },
    "es": {
+    "Слушай без профил": "Escuchar sin cuenta",
+    "или влез с профил": "o entra con tu cuenta",
+    "Вход": "Entrar",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "El reproductor web de Drive Radio: busca una emisora por nombre o país, añádela a favoritas y escucha en el ordenador o el móvil. Con Premium las favoritas se comparten con la app.",
     "За Drive Radio ↗": "Sobre Drive Radio ↗",
     "Изход": "Cerrar sesión",
@@ -2115,6 +2130,9 @@
     "„{name}“ е добавена в любими.": "«{name}» se ha añadido a favoritas."
    },
    "pt": {
+    "Слушай без профил": "Ouvir sem conta",
+    "или влез с профил": "ou entra com a tua conta",
+    "Вход": "Entrar",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "O leitor web do Drive Radio: encontra uma estação por nome ou país, adiciona-a às favoritas e ouve no computador ou no telemóvel. Com Premium, as favoritas são partilhadas com a app.",
     "За Drive Radio ↗": "Sobre o Drive Radio ↗",
     "Изход": "Terminar sessão",
@@ -2246,6 +2264,9 @@
     "„{name}“ е добавена в любими.": "«{name}» foi adicionada às favoritas."
    },
    "nl": {
+    "Слушай без профил": "Luisteren zonder account",
+    "или влез с профил": "of log in met je account",
+    "Вход": "Inloggen",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "De webspeler van Drive Radio: vind een radiozender op naam of land, voeg hem toe aan je favorieten en luister op je computer of telefoon. Met Premium deel je de favorieten met de app.",
     "За Drive Radio ↗": "Over Drive Radio ↗",
     "Изход": "Uitloggen",
@@ -2377,6 +2398,9 @@
     "„{name}“ е добавена в любими.": "'{name}' is toegevoegd aan je favorieten."
    },
    "pl": {
+    "Слушай без профил": "Słuchaj bez konta",
+    "или влез с профил": "lub zaloguj się na konto",
+    "Вход": "Zaloguj się",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Odtwarzacz internetowy Drive Radio: znajdź stację radiową po nazwie lub kraju, dodaj ją do ulubionych i słuchaj na komputerze lub telefonie. Z Premium ulubione są wspólne z aplikacją.",
     "За Drive Radio ↗": "O Drive Radio ↗",
     "Изход": "Wyloguj się",
@@ -2508,6 +2532,9 @@
     "„{name}“ е добавена в любими.": "Dodano „{name}” do ulubionych."
    },
    "cs": {
+    "Слушай без профил": "Poslouchat bez účtu",
+    "или влез с профил": "nebo se přihlas svým účtem",
+    "Вход": "Přihlásit se",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Webový přehrávač Drive Radio: najdi rádiovou stanici podle názvu nebo země, přidej ji k oblíbeným a poslouchej na počítači nebo telefonu. S Premium jsou oblíbené společné s aplikací.",
     "За Drive Radio ↗": "O Drive Radiu ↗",
     "Изход": "Odhlásit se",
@@ -2639,6 +2666,9 @@
     "„{name}“ е добавена в любими.": "Stanice „{name}“ byla přidána k oblíbeným."
    },
    "sk": {
+    "Слушай без профил": "Počúvať bez účtu",
+    "или влез с профил": "alebo sa prihlás svojím účtom",
+    "Вход": "Prihlásiť sa",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Webový prehrávač Drive Radio: nájdi rádiovú stanicu podľa názvu alebo krajiny, pridaj ju k obľúbeným a počúvaj na počítači alebo telefóne. S Premium sú obľúbené spoločné s aplikáciou.",
     "За Drive Radio ↗": "O Drive Radiu ↗",
     "Изход": "Odhlásiť sa",
@@ -2770,6 +2800,9 @@
     "„{name}“ е добавена в любими.": "Stanica „{name}“ bola pridaná k obľúbeným."
    },
    "hu": {
+    "Слушай без профил": "Hallgatás fiók nélkül",
+    "или влез с профил": "vagy jelentkezz be a fiókoddal",
+    "Вход": "Bejelentkezés",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "A Drive Radio webes lejátszója: keress rádióállomást név vagy ország szerint, add a kedvencekhez, és hallgasd számítógépen vagy telefonon. A Premiummal a kedvencek közösek az alkalmazással.",
     "За Drive Radio ↗": "A Drive Radióról ↗",
     "Изход": "Kijelentkezés",
@@ -2901,6 +2934,9 @@
     "„{name}“ е добавена в любими.": "„{name}” hozzáadva a kedvencekhez."
    },
    "sl": {
+    "Слушай без профил": "Poslušaj brez računa",
+    "или влез с профил": "ali se prijavi s svojim računom",
+    "Вход": "Prijava",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Spletni predvajalnik Drive Radio: najdi radijsko postajo po imenu ali državi, dodaj jo med priljubljene in poslušaj na računalniku ali telefonu. S Premium so priljubljene skupne z aplikacijo.",
     "За Drive Radio ↗": "O Drive Radiu ↗",
     "Изход": "Odjava",
@@ -3032,6 +3068,9 @@
     "„{name}“ е добавена в любими.": "Postaja „{name}“ je dodana med priljubljene."
    },
    "hr": {
+    "Слушай без профил": "Slušaj bez računa",
+    "или влез с профил": "ili se prijavi svojim računom",
+    "Вход": "Prijava",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Drive Radio web player: pronađi radijsku postaju po nazivu ili državi, dodaj je u omiljene i slušaj na računalu ili mobitelu. Uz Premium su omiljene zajedničke s aplikacijom.",
     "За Drive Radio ↗": "O Drive Radiju ↗",
     "Изход": "Odjava",
@@ -3163,6 +3202,9 @@
     "„{name}“ е добавена в любими.": "Postaja „{name}“ dodana je u omiljene."
    },
    "mk": {
+    "Слушай без профил": "Слушај без профил",
+    "или влез с профил": "или најави се со профил",
+    "Вход": "Најава",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Веб-плеерот на Drive Radio: најди радиостаница по име или држава, додај ја во омилени и слушај од компјутер или телефон. Со Premium омилените се заеднички со апликацијата.",
     "За Drive Radio ↗": "За Drive Radio ↗",
     "Изход": "Одјава",
@@ -3294,6 +3336,9 @@
     "„{name}“ е добавена в любими.": "„{name}“ е додадена во омилени."
    },
    "el": {
+    "Слушай без профил": "Άκου χωρίς λογαριασμό",
+    "или влез с профил": "ή συνδέσου με τον λογαριασμό σου",
+    "Вход": "Σύνδεση",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Το web player του Drive Radio: βρες έναν ραδιοφωνικό σταθμό με το όνομα ή τη χώρα, πρόσθεσέ τον στα αγαπημένα και άκου από τον υπολογιστή ή το τηλέφωνο. Με Premium τα αγαπημένα είναι κοινά με την εφαρμογή.",
     "За Drive Radio ↗": "Σχετικά με το Drive Radio ↗",
     "Изход": "Αποσύνδεση",
@@ -3425,6 +3470,9 @@
     "„{name}“ е добавена в любими.": "Το «{name}» προστέθηκε στα αγαπημένα."
    },
    "it": {
+    "Слушай без профил": "Ascolta senza account",
+    "или влез с профил": "o accedi con il tuo account",
+    "Вход": "Accedi",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Il web player di Drive Radio: trova una stazione radio per nome o paese, aggiungila ai preferiti e ascolta dal computer o dal telefono. Con Premium i preferiti sono condivisi con l'app.",
     "За Drive Radio ↗": "Info su Drive Radio ↗",
     "Изход": "Esci",
@@ -3556,6 +3604,9 @@
     "„{name}“ е добавена в любими.": "\"{name}\" è stata aggiunta ai preferiti."
    },
    "ro": {
+    "Слушай без профил": "Ascultă fără cont",
+    "или влез с профил": "sau conectează-te cu contul tău",
+    "Вход": "Conectare",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Playerul web Drive Radio: găsește un post de radio după nume sau țară, adaugă-l la favorite și ascultă de pe calculator sau telefon. Cu Premium favoritele sunt comune cu aplicația.",
     "За Drive Radio ↗": "Despre Drive Radio ↗",
     "Изход": "Ieșire",
@@ -3687,6 +3738,9 @@
     "„{name}“ е добавена в любими.": "„{name}” a fost adăugat la favorite."
    },
    "sr": {
+    "Слушай без профил": "Slušaj bez naloga",
+    "или влез с профил": "ili se prijavi svojim nalogom",
+    "Вход": "Prijava",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Drive Radio veb plejer: pronađi radio stanicu po imenu ili zemlji, dodaj je u omiljene i slušaj na računaru ili telefonu. Uz Premium omiljene stanice su zajedničke sa aplikacijom.",
     "За Drive Radio ↗": "O Drive Radio ↗",
     "Изход": "Odjava",
@@ -3818,6 +3872,9 @@
     "„{name}“ е добавена в любими.": "„{name}“ je dodata u omiljene."
    },
    "tr": {
+    "Слушай без профил": "Hesap açmadan dinle",
+    "или влез с профил": "veya hesabınla giriş yap",
+    "Вход": "Giriş yap",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Drive Radio web oynatıcı: bir radyo istasyonunu adına veya ülkesine göre bul, favorilerine ekle ve bilgisayarından ya da telefonundan dinle. Premium ile favorilerin uygulamayla ortaktır.",
     "За Drive Radio ↗": "Drive Radio hakkında ↗",
     "Изход": "Çıkış",
@@ -3949,6 +4006,9 @@
     "„{name}“ е добавена в любими.": "\"{name}\" favorilere eklendi."
    },
    "ru": {
+    "Слушай без профил": "Слушать без аккаунта",
+    "или влез с профил": "или войди в свой аккаунт",
+    "Вход": "Войти",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Веб-плеер Drive Radio: найди радиостанцию по названию или стране, добавь её в избранное и слушай на компьютере или телефоне. С Premium избранное общее с приложением.",
     "За Drive Radio ↗": "О Drive Radio ↗",
     "Изход": "Выйти",
@@ -4080,6 +4140,9 @@
     "„{name}“ е добавена в любими.": "«{name}» добавлена в избранное."
    },
    "uk": {
+    "Слушай без профил": "Слухати без акаунта",
+    "или влез с профил": "або увійди у свій акаунт",
+    "Вход": "Увійти",
     "Уеб плейърът на Drive Radio: намери радиостанция по име или държава, добави я в любими и слушай от компютъра или телефона. С Premium любимите са общи с приложението.": "Веб-плеєр Drive Radio: знайди радіостанцію за назвою чи країною, додай її в улюблені й слухай на комп'ютері або телефоні. З Premium улюблені спільні із застосунком.",
     "За Drive Radio ↗": "Про Drive Radio ↗",
     "Изход": "Вийти",
@@ -4314,6 +4377,10 @@ let isPremium = false;
 // star tap here would erase them in the app.
 let cloudFavoritesRaw = [];
 let currentUser = null;
+// Listening without an account (Vesko 2026-12-31): chosen on the first screen
+// and remembered on this device. Favorites stay in this browser under 'anon'.
+const GUEST_KEY = 'driveradio_guest';
+let isGuest = false;
 let unsubscribeFavorites = null;
 let unsubscribeUserDoc = null;
 let currentStation = null;
@@ -4498,6 +4565,51 @@ function startFavoritesSync(uid) {
   }, (e) => console.error('FAVORITES SYNC ERROR', e));
 }
 
+function showLoginScreen() {
+  els.loginScreen.style.display = '';
+  els.appEl.style.display = 'none';
+}
+
+function enterAsGuest() {
+  isGuest = true;
+  try { localStorage.setItem(GUEST_KEY, '1'); } catch (_) {}
+  els.loginError.textContent = '';
+  els.loginScreen.style.display = 'none';
+  els.appEl.style.display = 'block';
+  els.userBar.style.display = 'flex';
+  els.userEmail.textContent = '';
+  els.userPhoto.style.display = 'none';
+  document.getElementById('signOutBtn').style.display = 'none';
+  document.getElementById('guestSignInBtn').style.display = '';
+  favoriteStations = loadFavoritesLocal();
+  renderFavoritesList();
+  updateFreeFavoritesHint();
+  presetLastStationFromLocal();
+}
+document.getElementById('guestBtn').addEventListener('click', enterAsGuest);
+// Back to the first screen to sign in; what is playing keeps playing.
+document.getElementById('guestSignInBtn').addEventListener('click', () => {
+  document.getElementById('guestSignInBtn').style.display = 'none';
+  showLoginScreen();
+  window.scrollTo(0, 0);
+});
+
+// Stations starred before signing in join this account's list in the browser
+// (Premium then folds that list into the cloud one). Runs with currentUser set.
+function mergeGuestFavorites() {
+  const key = 'driveradio_favorites_v2_anon';
+  try {
+    const guest = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(guest) && guest.length) {
+      const saved = JSON.parse(localStorage.getItem(localFavoritesKey()) || '[]');
+      const own = Array.isArray(saved) ? saved : [];
+      const ids = new Set(own.map(s => s.id));
+      localStorage.setItem(localFavoritesKey(), JSON.stringify([...own, ...guest.filter(s => !ids.has(s.id))]));
+    }
+    localStorage.removeItem(key);
+  } catch (_) {}
+}
+
 onAuthStateChanged(auth, async (user) => {
   currentUser = user;
   stopFavoritesSync();
@@ -4506,14 +4618,22 @@ onAuthStateChanged(auth, async (user) => {
   cloudFavoritesRaw = [];
 
   if (!user) {
-    els.loginScreen.style.display = '';
-    els.appEl.style.display = 'none';
+    let remembered = false;
+    try { remembered = localStorage.getItem(GUEST_KEY) === '1'; } catch (_) {}
+    if (remembered) { enterAsGuest(); return; }
+    showLoginScreen();
     els.userBar.style.display = 'none';
     favoriteStations = [];
     stopPlayback();
     return;
   }
 
+  // The account takes over from listening without one, with its stations.
+  isGuest = false;
+  try { localStorage.removeItem(GUEST_KEY); } catch (_) {}
+  mergeGuestFavorites();
+  document.getElementById('signOutBtn').style.display = '';
+  document.getElementById('guestSignInBtn').style.display = 'none';
   els.loginScreen.style.display = 'none';
   els.appEl.style.display = 'block';
   els.userBar.style.display = 'flex';
@@ -4648,7 +4768,7 @@ function resolveFavoriteEntry(entry) {
 }
 
 async function pushFavorites() {
-  if (!currentUser) return;
+  if (!currentUser && !isGuest) return;
   if (!isPremium) {
     saveFavoritesLocal();
     return;
@@ -4672,7 +4792,7 @@ function isFavorite(station) {
 
 function updateFreeFavoritesHint() {
   els.freeFavoritesHint.style.display =
-    (activeTab === 'favorites' && currentUser && !isPremium) ? 'block' : 'none';
+    (activeTab === 'favorites' && (currentUser || isGuest) && !isPremium) ? 'block' : 'none';
 }
 
 // Opened only from the "Как?" link in the free hint - never pops up by itself.
@@ -4936,7 +5056,7 @@ async function fetchAndRenderHistory() {
 }
 
 function openHistoryPanel() {
-  if (!currentUser) return;
+  if (!currentUser && !isGuest) return;
   els.historyOverlay.classList.add('open');
   els.historyPanel.classList.add('open');
 
